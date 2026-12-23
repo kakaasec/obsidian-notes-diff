@@ -742,7 +742,8 @@
   align-items: center;
   gap: 12px;
   padding: 0 18px;
-  height: 52px;
+  /* 不用固定高度：万一内容折行时标题栏跟着变高，而不是溢出盖住下面的表格 */
+  min-height: 52px;
   background: linear-gradient(90deg, var(--background-secondary) 0%, var(--background-secondary-alt) 100%);
   position: sticky;
   top: 0;
@@ -760,12 +761,16 @@
 .duplicate-group-name {
   font-weight: 600;
   font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  /* “标题部分重复”会把组内所有标题拼成一个名字，可能长达几千字：单行显示，超出省略 */
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .duplicate-group-count {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--text-muted);
   font-size: 12px;
   background-color: var(--background-modifier-border);
@@ -774,6 +779,7 @@
 }
 
 .duplicate-diff-btn {
+  flex-shrink: 0;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
