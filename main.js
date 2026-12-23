@@ -402,6 +402,8 @@ class MergeDiffView extends E.ItemView {
     var diffPane = body.createDiv({ cls: "md-pane" });
     this.diffTitle = diffPane.createDiv({ cls: "md-pane-title" });
     this.hunkList = diffPane.createDiv({ cls: "md-hunk-list" });
+    // 右栏的预览：看对比对象渲染后的效果；和差异列表二选一显示
+    this.targetPreviewEl = diffPane.createDiv({ cls: "md-preview is-hidden" });
 
     this.inputEl.addEventListener("input", () => this.onInput());
     this.inputEl.addEventListener("keydown", event => this.onKeyDown(event));
@@ -457,9 +459,9 @@ class MergeDiffView extends E.ItemView {
     if (target) {
       this.diffTitle.createSpan({ text: "与 " });
       this.diffTitle.createSpan({ cls: "md-pane-name", text: target.path });
-      this.diffTitle.createSpan({ text: " 的差异" });
+      this.diffTitle.createSpan({ text: this.previewMode ? " · 预览（只读）" : " 的差异" });
     } else {
-      this.diffTitle.setText("差异");
+      this.diffTitle.setText(this.previewMode ? "预览（没有对比对象）" : "差异");
     }
     if (this.leaf && this.leaf.updateHeader) this.leaf.updateHeader();
   }
@@ -549,6 +551,9 @@ class MergeDiffView extends E.ItemView {
     this.previewBtn.toggleClass("is-active", this.previewMode);
     this.scrollerEl.toggleClass("is-hidden", this.previewMode);
     this.previewEl.toggleClass("is-hidden", !this.previewMode);
+    // 右栏一起切：预览时左右都是渲染效果，编辑时左编辑区 + 右差异卡片
+    this.hunkList.toggleClass("is-hidden", this.previewMode);
+    this.targetPreviewEl.toggleClass("is-hidden", !this.previewMode);
     if (this.previewMode) this.renderPreview();
     else clearTimeout(this.previewTimer);
     this.renderHeader();
@@ -569,22 +574,33 @@ class MergeDiffView extends E.ItemView {
     var useOld = !useNew && !!renderer && typeof renderer.renderMarkdown === "function";
     if (!useNew && !useOld) return;
     var token = ++this.previewToken;
-    var top = this.previewEl.scrollTop;
-    // 先渲染到隐藏的容器里，成功后再整体换上去，避免渲染过程中闪出半成品
-    var holder = this.previewEl.createDiv({ cls: "md-preview-body" });
+    // 左右两栏一起渲染：左=源文件，右=对比对象
+    var target = this.targetFile;
+    var panes = [
+      { el: this.previewEl, text: this.sourceText, file: this.sourceFile },
+      { el: this.targetPreviewEl, text: target ? this.texts.get(target) || "" : "", file: target },
+    ];
+    await Promise.all(panes.map(pane => this.renderPreviewInto(pane.el, pane.text, pane.file, useNew, useOld, token)));
+  }
+
+  // 先渲染到隐藏的容器里，成功后再整体换上去，避免渲染过程中闪出半成品
+  async renderPreviewInto(el, text, file, useNew, useOld, token) {
+    var top = el.scrollTop;
+    var holder = el.createDiv({ cls: "md-preview-body" });
     holder.addClass("markdown-rendered");
     holder.style.display = "none";
+    var path = file ? file.path : "";
     try {
-      if (useNew) await renderer.render(this.app, this.sourceText, holder, this.sourceFile.path, this);
-      else await renderer.renderMarkdown(holder, this.sourceText, this.sourceFile.path, this);
+      if (useNew) await E.MarkdownRenderer.render(this.app, text, holder, path, this);
+      else await E.MarkdownRenderer.renderMarkdown(holder, text, path, this);
     } catch (error) {
       holder.setText(`预览渲染失败: ${error.message}`);
     }
     holder.style.display = "";
     if (token !== this.previewToken || !this.previewMode) { holder.remove(); return; }
-    this.previewEl.empty();
-    this.previewEl.appendChild(holder);
-    this.previewEl.scrollTop = top;
+    el.empty();
+    el.appendChild(holder);
+    el.scrollTop = top;
   }
 
   scheduleCaretUpdate() {
