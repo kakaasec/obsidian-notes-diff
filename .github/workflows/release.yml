@@ -19,9 +19,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 说明统一格式：两个 tag 之间的提交各作一条（feat 1.0.x - / fixed: 前缀归一），附安装说明
+          BODY_FILE=$(mktemp)
+          PREV_TAG=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          RANGE="${PREV_TAG:+$PREV_TAG..}${GITHUB_REF_NAME}"
+          git log --format="- %s" "$RANGE" | sed -E 's/^- feat [0-9.]+ - /- feat：/; s/^- fixed[0-9.]*[：:] */- fixed：/' >> "$BODY_FILE"
+          printf '\n**安装**：把 `main.js`、`manifest.json`、`styles.css` 下载后放入 `.obsidian/plugins/notes-diff/`，重启 Obsidian 并启用插件；也可用 BRAT 安装 `kakaasec/obsidian-notes-diff`。\n' >> "$BODY_FILE"
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             # 已有同名 Release（比如手动建过）：覆盖上传资产
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber main.js manifest.json styles.css
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes main.js manifest.json styles.css
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file "$BODY_FILE" main.js manifest.json styles.css
           fi

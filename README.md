@@ -67,8 +67,7 @@ Obsidian 插件，用于对比文件差异，类似 Git diff 的视图。
 
 ## 安装
 
-1. 手动安装：将 `main.js`、`manifest.json`、`styles.css` 放到 `.obsidian/plugins/notes-diff/` 目录。
-2. brat插件安装
+把 `main.js`、`manifest.json`、`styles.css` 下载后放入 `.obsidian/plugins/notes-diff/`，重启 Obsidian 并启用插件；也可用 BRAT 安装 `kakaasec/obsidian-notes-diff`。
 
 ## 限制
 
