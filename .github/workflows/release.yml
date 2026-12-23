@@ -1,0 +1,27 @@
+name: Release
+
+# 推送形如 1.0.4 的 tag 时，自动创建 GitHub Release，并把插件的三个文件作为资产附上
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 创建 Release 并上传插件文件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # 已有同名 Release（比如手动建过）：覆盖上传资产
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber main.js manifest.json styles.css
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes main.js manifest.json styles.css
+          fi
