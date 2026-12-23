@@ -1139,3 +1139,491 @@
 .theme-dark .duplicate-empty-icon {
   background: linear-gradient(135deg, rgba(46, 160, 67, 0.3) 0%, rgba(46, 160, 67, 0.15) 100%);
 }
+
+/* ========== 多文件合并对比视图（merge-diff-view） ========== */
+
+/* Obsidian 给 .view-content 设的是 height: calc(100% - 标题栏高度)，还带内边距（选择器是
+   .workspace-leaf-content .view-content）。这里用 flex 填满标题栏以下的剩余空间，并去掉内边距：
+   标题栏显示与否都刚好，底部不会被裁掉。 */
+.view-content.merge-diff-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: var(--font-ui-small);
+}
+
+/* 顶栏：源文件 / 对比对象两个下拉，以及统计和操作按钮 */
+.md-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: var(--background-secondary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.md-toolbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.md-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.md-field-label {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.md-select {
+  flex: 1 1 120px;
+  min-width: 0;
+  max-width: 480px;
+  padding: 4px 24px 4px 8px;
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+  outline: none;
+}
+
+.md-select:disabled {
+  opacity: 0.5;
+}
+
+.md-step-btn {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+}
+
+.md-step-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.md-target-pos {
+  min-width: 44px;
+  text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 统计数字沿用上面的 .diff-stat-add / .diff-stat-del 配色 */
+.md-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-normal);
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  box-shadow: none;
+}
+
+.md-btn:hover:not(:disabled) {
+  background-color: var(--background-modifier-hover);
+  border-color: var(--text-muted);
+  box-shadow: none;
+}
+
+.md-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.md-btn-accent {
+  color: var(--text-on-accent);
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.md-btn-accent:hover:not(:disabled) {
+  background-color: var(--interactive-accent-hover);
+  border-color: var(--interactive-accent-hover);
+}
+
+.md-btn.mod-warning {
+  color: var(--text-on-accent);
+  background-color: var(--background-modifier-error);
+  border-color: var(--background-modifier-error);
+}
+
+.md-btn.mod-warning:hover:not(:disabled) {
+  background-color: var(--background-modifier-error-hover);
+  border-color: var(--background-modifier-error-hover);
+}
+
+.md-save-state {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+
+.md-save-state.is-dirty {
+  color: var(--text-muted);
+}
+
+/* 主体：左边编辑区，右边差异列表；窗口太窄时上下堆叠 */
+.md-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.md-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.md-pane + .md-pane {
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.md-pane-title {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background-color: var(--background-secondary-alt);
+  border-bottom: 1px solid var(--background-modifier-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-pane-name {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .md-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .md-pane + .md-pane {
+    border-left: none;
+    border-top: 1px solid var(--background-modifier-border);
+  }
+}
+
+/* 编辑区：外层 .md-editor-scroll 负责滚动；里面的 textarea 不滚动，高度由插件设成内容的高度，
+   高亮层垫在它下面、铺满同一个容器，于是文字和底色永远一起滚动、一起被裁剪。
+   两者的字体、行高和内边距必须完全一致，才能逐行对齐。 */
+.md-editor-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background-color: var(--background-primary);
+}
+
+.md-editor-stack {
+  position: relative;
+  min-height: 100%;
+}
+
+.md-highlight,
+.md-input {
+  margin: 0;
+  padding: 10px 12px 30vh 56px; /* 底部留白：最后一行也能滚到视野中部 */
+  font-family: var(--font-monospace);
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 1.65;
+  letter-spacing: normal;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+}
+
+.md-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  color: transparent; /* 只需要行背景，文字本身由 textarea 显示 */
+  pointer-events: none;
+}
+
+.md-input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto; /* 实际高度由插件的 syncEditorHeight() 按内容设置 */
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-normal);
+  caret-color: var(--caret-color);
+  overflow: hidden;
+}
+
+.md-input::selection {
+  background: var(--text-selection);
+}
+
+.md-hl-line {
+  position: relative;
+  min-height: 1.65em; /* 空行也要占满一行的高度 */
+  border-radius: 2px;
+}
+
+/* 行号放在左边的留白里 */
+.md-ln {
+  position: absolute;
+  left: -48px;
+  top: 0;
+  width: 36px;
+  text-align: right;
+  color: var(--text-faint);
+  user-select: none;
+}
+
+.md-hl-line.is-changed {
+  background-color: rgba(255, 193, 7, 0.18);
+}
+
+.md-hl-line.is-ignored {
+  background-color: rgba(128, 128, 128, 0.1);
+}
+
+.md-hl-line.is-current {
+  background-color: rgba(255, 193, 7, 0.38);
+}
+
+.md-hl-line.is-ignored.is-current {
+  background-color: rgba(128, 128, 128, 0.24);
+}
+
+/* 差异列表：每处差异一个卡片 */
+.md-hunk-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--background-primary);
+}
+
+.md-gap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.md-gap::before,
+.md-gap::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--background-modifier-border);
+}
+
+.md-hunk {
+  flex-shrink: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background-color: var(--background-primary);
+}
+
+.md-hunk.is-current {
+  border-color: var(--text-accent);
+  box-shadow: 0 0 0 1px var(--text-accent);
+}
+
+.md-hunk.is-ignored {
+  opacity: 0.45;
+}
+
+.md-hunk-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  background-color: var(--background-secondary);
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
+
+.md-hunk-loc {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-hunk-kind {
+  color: var(--text-muted);
+}
+
+.md-hunk-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.md-hunk-body {
+  font-family: var(--font-monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.md-line {
+  display: flex;
+  align-items: flex-start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-line-num {
+  flex: 0 0 40px;
+  padding: 0 6px;
+  text-align: right;
+  color: var(--text-faint);
+  font-size: 11px;
+  user-select: none;
+}
+
+.md-line-mark {
+  flex: 0 0 14px;
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+}
+
+.md-line-text {
+  flex: 1;
+  min-width: 0;
+  padding-right: 8px;
+}
+
+/* 旧行红、新行绿，与两栏对比视图同一套配色；行内的字符级高亮沿用 .diff-char-del / .diff-char-add */
+.md-line.is-del {
+  background-color: #feebeb;
+}
+
+.md-line.is-del .md-line-mark {
+  color: #f85149;
+}
+
+.md-line.is-add {
+  background-color: #e5f9f2;
+}
+
+.md-line.is-add .md-line-mark {
+  color: #2ea043;
+}
+
+.md-more-btn {
+  align-self: center;
+  margin: 4px 0 8px;
+}
+
+.md-message {
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.md-message p {
+  margin: 0 0 12px;
+}
+
+.md-message-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 滚动条与对比视图一致 */
+.md-hunk-list::-webkit-scrollbar,
+.md-editor-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.md-hunk-list::-webkit-scrollbar-track,
+.md-editor-scroll::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+.md-hunk-list::-webkit-scrollbar-thumb,
+.md-editor-scroll::-webkit-scrollbar-thumb {
+  background: var(--background-modifier-border);
+  border-radius: 4px;
+}
+
+/* Dark theme adjustments for merge diff view */
+.theme-dark .md-hl-line.is-changed {
+  background-color: rgba(255, 193, 7, 0.13);
+}
+
+.theme-dark .md-hl-line.is-current {
+  background-color: rgba(255, 193, 7, 0.28);
+}
+
+.theme-dark .md-hl-line.is-ignored {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.theme-dark .md-hl-line.is-ignored.is-current {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.theme-dark .md-line.is-del {
+  background-color: rgba(254, 235, 235, 0.15);
+}
+
+.theme-dark .md-line.is-add {
+  background-color: rgba(46, 160, 67, 0.15);
+}

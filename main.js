@@ -7,8 +7,925 @@ var _=Object.defineProperty;var ne=Object.getOwnPropertyDescriptor;var se=Object
 `));var l=[],e=c.split(/(\n|\r\n)/);e[e.length-1]||e.pop();for(var t=0;t<e.length;t++){var n=e[t];t%2&&!this.options.newlineIsToken?l[l.length-1]+=n:(this.options.ignoreWhitespace&&(n=n.trim()),l.push(n))}return l};function q(c,l,e){return R.diff(c,l,e)}var pe=new S;pe.tokenize=function(c){return c.split(/(\S.+?[.!?])(?=\s+|$)/)};var fe=new S;fe.tokenize=function(c){return c.split(/([{}:;,]|\s+)/)};function I(c){return typeof Symbol=="function"&&typeof Symbol.iterator=="symbol"?I=function(l){return typeof l}:I=function(l){return l&&typeof Symbol=="function"&&l.constructor===Symbol&&l!==Symbol.prototype?"symbol":typeof l},I(c)}var ue=Object.prototype.toString,M=new S;M.useLongestToken=!0;M.tokenize=R.tokenize;M.castInput=function(c){var l=this.options,e=l.undefinedReplacement,t=l.stringifyReplacer,n=t===void 0?function(i,s){return typeof s=="undefined"?e:s}:t;return typeof c=="string"?c:JSON.stringify(V(c,null,null,n),n,"  ")};M.equals=function(c,l){return S.prototype.equals.call(M,c.replace(/,([\r\n])/g,"$1"),l.replace(/,([\r\n])/g,"$1"))};function V(c,l,e,t,n){l=l||[],e=e||[],t&&(c=t(n,c));var i;for(i=0;i<l.length;i+=1)if(l[i]===c)return e[i];var s;if(ue.call(c)==="[object Array]"){for(l.push(c),s=new Array(c.length),e.push(s),i=0;i<c.length;i+=1)s[i]=V(c[i],l,e,t,n);return l.pop(),e.pop(),s}if(c&&c.toJSON&&(c=c.toJSON()),I(c)==="object"&&c!==null){l.push(c),s={},e.push(s);var r=[],d;for(d in c)c.hasOwnProperty(d)&&r.push(d);for(r.sort(),i=0;i<r.length;i+=1)d=r[i],s[d]=V(c[d],l,e,t,d);l.pop(),e.pop()}else s=c;return s}var j=new S;j.tokenize=function(c){return c.slice()};j.join=j.removeEmpty=function(c){return c};var L=require("obsidian");function B(c){let l=c.container.createDiv({cls:"duplicate-filter-bar"}),e=l.createDiv({cls:"duplicate-filter-left"});e.createEl("span",{text:"\u7B5B\u9009\u6761\u4EF6:",cls:"action-label"});let t=e.createEl("select",{cls:"duplicate-filter-select"});t.createEl("option",{value:"title_content",text:"\u6807\u9898\u548C\u5185\u5BB9\u5B8C\u5168\u76F8\u540C"}),t.createEl("option",{value:"title_exact",text:"\u6807\u9898\u5B8C\u5168\u76F8\u540C"}),t.createEl("option",{value:"title_partial",text:"\u6807\u9898\u90E8\u5206\u91CD\u590D"}),t.value=c.mode,t.addEventListener("change",()=>{c.onModeChange(t.value)});let n=l.createDiv({cls:"duplicate-stats"});return{statsEl:n,filterSelect:t,setStats:i=>{n.setText(i)}}}function P(c){let l=c.container.createDiv({cls:"duplicate-progress-container"}),e=l.createDiv({cls:"duplicate-progress-header"}),t=e.createSpan({cls:"duplicate-progress-title",text:"\u6B63\u5728\u626B\u63CF\u6587\u4EF6..."}),n=e.createSpan({cls:"duplicate-progress-percent",text:"0%"}),s=l.createDiv({cls:"duplicate-progress-bar-outer"}).createDiv({cls:"duplicate-progress-bar-inner"}),r=l.createDiv({cls:"duplicate-progress-details"}),d=r.createSpan({cls:"duplicate-progress-stats",text:"\u51C6\u5907\u4E2D..."});return r.createEl("button",{text:"\u53D6\u6D88",cls:"duplicate-cancel-btn"}).addEventListener("click",()=>c.onCancel()),{root:l,setProgress:(a,f,v,h)=>{let u=v>0?Math.round(f/v*100):0;t.setText(a),n.setText(`${u}%`),s.style.width=`${u}%`,d.setText(`\u5DF2\u626B\u63CF ${f.toLocaleString()} / ${v.toLocaleString()} \u4E2A\u6587\u4EF6\uFF0C\u53D1\u73B0 ${h} \u7EC4\u91CD\u590D`)},remove:()=>l.remove()}}function compactGroupName(l){let e=l.split(" / ");return e.length<=3?l:e.slice(0,3).join(" / ")+` \u7B49 ${e.length} \u4E2A\u6807\u9898`}var he='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',z=class extends L.Modal{constructor(e,t,n,i){super(e);this.title=t,this.message=n,this.onConfirm=i}onOpen(){let{contentEl:e}=this;e.empty(),e.createEl("h2",{text:this.title}),e.createEl("p",{text:this.message});let t=e.createDiv({cls:"modal-button-container"});t.style.display="flex",t.style.justifyContent="flex-end",t.style.gap="8px",t.style.marginTop="20px",t.createEl("button",{text:"\u53D6\u6D88"}).addEventListener("click",()=>{this.onConfirm(!1),this.close()}),t.createEl("button",{text:"\u786E\u8BA4\u5220\u9664",cls:"mod-warning"}).addEventListener("click",()=>{this.onConfirm(!0),this.close()})}onClose(){let{contentEl:e}=this;e.empty()}},O=class extends L.Modal{constructor(e,t){super(e);this.allGroups=[];this.filteredGroups=[];this.allGroupsPartial=[];this.filterMode="title_content";this.contentsLoaded=!1;this.isScanning=!1;this.scanAborted=!1;this.containerEl_content=null;this.currentGroupIndex=0;this.uiRendered=!1;this.statsDiv=null;this.progressContainer=null;this.fileMap=new Map;this.partialRebuildTick=0;this.EARLY_RENDER_GROUPS=10;this.selectedQuickAction="ctime_earlier";this.skipConfirmDeleteSelected=!1;this.quickActionButtons={};this.deleteSelectedBtn=null;this.isDeletingSelected=!1;this.plugin=t}async onOpen(){let{contentEl:e}=this;e.empty(),e.addClass("duplicate-files-modal"),e.addClass("duplicate-seq-modal"),this.modalEl.style.width="90vw",this.modalEl.style.maxWidth="1200px",this.modalEl.style.height="80vh";let t=e.createDiv({cls:"duplicate-header"});t.createEl("h2",{text:"\u8FDE\u7EED\u5220\u9664\u91CD\u590D\u6587\u4EF6"});let n=t.createSpan({cls:"duplicate-header-icon"});n.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>',this.isScanning=!0,this.renderFilterBar();let i=P({container:e,onCancel:()=>{this.scanAborted=!0,this.close()}});this.progressContainer=i.root,this.containerEl_content=e.createDiv({cls:"duplicate-content"}),await this.scanDuplicateFiles(i.setProgress),!this.scanAborted&&(this.progressContainer&&(this.progressContainer.remove(),this.progressContainer=null),this.renderMainUI())}renderMainUI(){if(this.uiRendered){this.updateStats(this.statsDiv),this.renderCurrentGroup();return}this.uiRendered=!0;let{contentEl:e}=this;this.containerEl_content||(this.containerEl_content=e.createDiv({cls:"duplicate-content"})),this.renderCurrentGroup();let t=e.createDiv({cls:"duplicate-action-bar duplicate-action-bar-seq"}),i=t.createDiv({cls:"duplicate-action-row"}).createDiv({cls:"duplicate-action-left"});i.createEl("span",{text:"\u9ED8\u8BA4\u52FE\u9009:",cls:"action-label"}),[{id:"ctime_earlier",label:"\u4FDD\u7559\u6700\u65E9\u521B\u5EFA",icon:"\u{1F4C5}",action:()=>this.setQuickAction("ctime_earlier")},{id:"ctime_later",label:"\u4FDD\u7559\u6700\u665A\u521B\u5EFA",icon:"\u{1F195}",action:()=>this.setQuickAction("ctime_later")},{id:"mtime_earlier",label:"\u4FDD\u7559\u6700\u65E9\u4FEE\u6539",icon:"\u270F\uFE0F",action:()=>this.setQuickAction("mtime_earlier")},{id:"mtime_later",label:"\u4FDD\u7559\u6700\u665A\u4FEE\u6539",icon:"\u{1F4DD}",action:()=>this.setQuickAction("mtime_later")}].forEach(u=>{let p=i.createEl("button",{cls:"duplicate-quick-btn"});p.createSpan({text:u.icon,cls:"btn-icon"}),p.createSpan({text:u.label}),p.addEventListener("click",u.action),this.quickActionButtons[u.id]=p});let r=i.createEl("button",{cls:"duplicate-quick-btn duplicate-clear-btn"});r.createSpan({text:"\u6E05\u9664\u52FE\u9009"}),r.addEventListener("click",()=>this.clearAllSelections());let d=i.createEl("button",{cls:"duplicate-quick-btn"});d.createSpan({text:"\u53CD\u9009"}),d.addEventListener("click",()=>this.invertSelections()),this.updateQuickActionUI();let a=t.createDiv({cls:"duplicate-action-row"}).createDiv({cls:"duplicate-action-right"}),f=a.createEl("label",{cls:"duplicate-skip-confirm"}),v=f.createEl("input",{type:"checkbox"});v.checked=this.plugin.settings.skipConfirmDeleteSelected,this.skipConfirmDeleteSelected=this.plugin.settings.skipConfirmDeleteSelected,f.createSpan({text:"\u4E0D\u9700\u8981\u4E8C\u6B21\u786E\u8BA4\u5220\u9664"}),v.addEventListener("change",()=>{this.skipConfirmDeleteSelected=v.checked,this.plugin.settings.skipConfirmDeleteSelected=this.skipConfirmDeleteSelected,this.plugin.saveSettings()}),this.deleteSelectedBtn=a.createEl("button",{cls:"mod-warning duplicate-delete-selected-btn"}),this.deleteSelectedBtn.createSpan({cls:"btn-icon",text:"\u{1F5D1}\uFE0F"}),this.deleteSelectedBtn.createSpan({text:"\u5220\u9664\u5DF2\u52FE\u9009"}),this.deleteSelectedBtn.addEventListener("click",()=>this.deleteSelectedInCurrentGroup());let h=a.createEl("button",{cls:"duplicate-quick-btn duplicate-next-btn"});h.createSpan({text:"\u4E0B\u4E00\u7EC4"}),h.addEventListener("click",()=>this.nextGroup())}renderFilterBar(){let{contentEl:e}=this;if(this.statsDiv)return;let t=B({container:e,mode:this.filterMode,onModeChange:async n=>{this.filterMode=n,this.filterMode==="title_content"&&!this.contentsLoaded&&await this.loadContentsForFilter(),this.filterMode==="title_partial"&&(this.allGroupsPartial=this.buildPartialTitleGroups(this.fileMap,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength)),this.applyFilter(!1)}});this.statsDiv=t.statsEl,this.updateStats(this.statsDiv)}async scanDuplicateFiles(e){this.isScanning=!0;let t=this.app.vault.getMarkdownFiles(),n=t.length,i=new Map;this.fileMap=i,e("\u6B63\u5728\u5206\u7EC4\u6587\u4EF6...",0,n,0),t.forEach(a=>{let f=a.basename;i.has(f)||i.set(f,[]),i.get(f).push(a)});let s=Array.from(i.entries()).filter(([a,f])=>f.length>=2),r=s.reduce((a,[f,v])=>a+v.length,0),d=0,g=50;e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",0,r,s.length);for(let[a,f]of s){if(this.scanAborted)return;let v=[];for(let h=0;h<f.length;h+=g){if(this.scanAborted)return;let u=f.slice(h,h+g),p=await Promise.all(u.map(async o=>{let m=await this.app.vault.adapter.stat(o.path),w="";try{w=await this.app.vault.read(o)}catch(x){w=""}return{file:o,ctime:(m==null?void 0:m.ctime)||0,mtime:(m==null?void 0:m.mtime)||0,content:w,contentLoaded:!0,selected:!1}}));v.push(...p),d+=u.length,e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",d,r,this.allGroups.length),await new Promise(o=>setTimeout(o,0))}if(this.allGroups.push({basename:a,files:v.sort((h,u)=>h.ctime-u.ctime)}),this.filterMode==="title_content"){let h=v.map(u=>u.content);h.length>0&&h.every(u=>u===h[0])&&this.filteredGroups.push(this.allGroups[this.allGroups.length-1])}else this.filterMode==="title_exact"&&this.filteredGroups.push(this.allGroups[this.allGroups.length-1]);!this.uiRendered&&this.filteredGroups.length>=this.EARLY_RENDER_GROUPS?(this.applyQuickSelectionToCurrentGroup(),this.renderMainUI()):this.uiRendered&&this.updateStats(this.statsDiv),this.filterMode==="title_partial"&&(this.partialRebuildTick++,this.partialRebuildTick%20===0&&(this.allGroupsPartial=this.buildPartialTitleGroups(this.fileMap,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength),this.uiRendered&&this.applyFilter(!0)))}this.allGroups.sort((a,f)=>f.files.length-a.files.length),this.contentsLoaded=!0,this.allGroupsPartial=this.buildPartialTitleGroups(i,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength),this.applyFilter(!0),this.currentGroupIndex=Math.min(this.currentGroupIndex,Math.max(0,this.filteredGroups.length-1)),this.uiRendered&&(this.updateStats(this.statsDiv),this.renderCurrentGroup()),this.isScanning=!1}async loadContentsForFilter(){if(this.contentsLoaded)return;let e=new L.Notice("\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9\u8FDB\u884C\u6BD4\u8F83...",0),t=0,n=this.allGroups.reduce((i,s)=>i+s.files.filter(r=>!r.contentLoaded).length,0);for(let i of this.allGroups)for(let s of i.files)if(!s.contentLoaded){try{s.content=await this.app.vault.read(s.file),s.contentLoaded=!0}catch(r){s.content="",s.contentLoaded=!0}t++,t%100===0&&(e.setMessage(`\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9... ${t}/${n}`),await new Promise(r=>setTimeout(r,0)))}this.contentsLoaded=!0,e.hide()}buildPartialTitleGroups(e,t,n){let i=Array.from(e.keys());if(t<=0&&n<=0)return[];let s=new Map;this.allGroups.forEach(o=>{o.files.forEach(m=>s.set(m.file.path,m))});let r=new Map,d=o=>/[a-z0-9]/i.test(o),g=o=>/[\u4e00-\u9fff]/.test(o),a=(o,m,w,x)=>{if(m<=0||o.length<m)return;let y=x?o.toLowerCase():o;for(let b=0;b<=y.length-m;b++)w.add(y.slice(b,b+m))};i.forEach(o=>{let m=new Set,w="",x="other",y=()=>{x==="alnum"?a(w,t,m,!0):x==="cjk"&&a(w,n,m,!1),w="",x="other"};for(let b of o)d(b)?(x!=="alnum"&&y(),x="alnum",w+=b):g(b)?(x!=="cjk"&&y(),x="cjk",w+=b):y();y(),m.forEach(b=>{r.has(b)||r.set(b,new Set),r.get(b).add(o)})});let f=new Map,v=o=>{var x;let m=(x=f.get(o))!=null?x:o;if(m===o)return o;let w=v(m);return f.set(o,w),w},h=(o,m)=>{let w=v(o),x=v(m);w!==x&&f.set(w,x)};i.forEach(o=>f.set(o,o)),r.forEach(o=>{let m=Array.from(o);for(let w=1;w<m.length;w++)h(m[0],m[w])});let u=new Map;i.forEach(o=>{let m=v(o);u.has(m)||u.set(m,[]),u.get(m).push(o)});let p=[];return u.forEach(o=>{let m=[];o.forEach(w=>{var y;let x=(y=e.get(w))!=null?y:[];m=m.concat(x.map(b=>{var F,C,T,G;let D=s.get(b.path);return D||{file:b,ctime:(C=(F=b.stat)==null?void 0:F.ctime)!=null?C:0,mtime:(G=(T=b.stat)==null?void 0:T.mtime)!=null?G:0,contentLoaded:!1,selected:!1}}))}),m.length>=2&&p.push({basename:o.join(" / "),files:m})}),p}applyFilter(e=!1){this.filterMode==="title_content"?this.filteredGroups=this.allGroups.filter(t=>{let n=t.files.map(i=>i.content);return n.every(i=>i===n[0])}):this.filterMode==="title_exact"?this.filteredGroups=[...this.allGroups]:this.filteredGroups=[...this.allGroupsPartial],e?this.currentGroupIndex=Math.min(this.currentGroupIndex,Math.max(0,this.filteredGroups.length-1)):this.currentGroupIndex=0,this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"))}updateStats(e){e.empty();let t=this.filteredGroups.length;if(t===0){let s=this.isScanning?"\uFF08\u7EE7\u7EED\u626B\u63CF\u4E2D...\uFF09":"";e.setText(`\u672A\u627E\u5230\u91CD\u590D\u6587\u4EF6 ${s}`);return}let n=this.filteredGroups[this.currentGroupIndex],i=this.isScanning?"\uFF08\u7EE7\u7EED\u626B\u63CF\u4E2D...\uFF09":"";e.setText(`\u5F53\u524D\u7B2C ${this.currentGroupIndex+1} / ${t} \u7EC4\uFF0C\u7EC4\u5185 ${n.files.length} \u4E2A\u6587\u4EF6 ${i}`)}renderCurrentGroup(){if(!this.containerEl_content)return;if(this.containerEl_content.empty(),this.filteredGroups.length===0){let a=this.containerEl_content.createDiv({cls:"duplicate-empty"});this.isScanning?(a.createSpan({cls:"duplicate-empty-icon",text:"\u2026"}),a.createEl("p",{text:"\u6B63\u5728\u626B\u63CF\u4E2D\uFF0C\u8BF7\u7A0D\u5019\u2026"})):(a.createSpan({cls:"duplicate-empty-icon",text:"\u2713"}),a.createEl("p",{text:"\u592A\u68D2\u4E86\uFF01\u672A\u627E\u5230\u91CD\u590D\u6587\u4EF6\u540D\u7684\u7B14\u8BB0"}));return}let e=this.filteredGroups[this.currentGroupIndex],t=this.containerEl_content.createDiv({cls:"duplicate-group"}),n=t.createDiv({cls:"duplicate-group-header"});n.createSpan({cls:"duplicate-group-name",text:`\u{1F4C4} ${compactGroupName(e.basename)}`}).title=e.basename,n.createSpan({cls:"duplicate-group-count",text:`${e.files.length} \u4E2A\u6587\u4EF6`}),n.createEl("button",{text:"Diff \u5BF9\u6BD4",cls:"duplicate-diff-btn"}).addEventListener("click",()=>this.openGroupDiff(e));let s=t.createEl("table",{cls:"duplicate-table"}),d=s.createEl("thead").createEl("tr");d.createEl("th",{text:"\u9009\u62E9"}),d.createEl("th",{text:"\u8DEF\u5F84"}),d.createEl("th",{text:"\u521B\u5EFA\u65F6\u95F4"}),d.createEl("th",{text:"\u4FEE\u6539\u65F6\u95F4"}),d.createEl("th",{text:"\u64CD\u4F5C"});let g=s.createEl("tbody");e.files.forEach((a,f)=>{let v=g.createEl("tr"),u=v.createEl("td").createEl("input",{type:"checkbox"});u.checked=a.selected,u.dataset.groupIndex=String(this.currentGroupIndex),u.dataset.fileIndex=String(f),u.addEventListener("change",()=>{a.selected=u.checked}),v.createEl("td",{cls:"duplicate-path-cell"}).createEl("a",{text:a.file.path,cls:"duplicate-file-link"}).addEventListener("click",x=>{x.preventDefault(),this.app.workspace.openLinkText(a.file.path,"",!1)}),v.createEl("td",{text:this.formatTime(a.ctime)}),v.createEl("td",{text:this.formatTime(a.mtime)});let w=v.createEl("td",{cls:"duplicate-action-cell"}).createEl("button",{cls:"duplicate-delete-btn"});w.innerHTML=he,w.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6"),w.addEventListener("click",()=>this.deleteSingleFile(e,a))})}formatTime(e){return e?new Date(e).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"-"}selectByTime(e,t){if(this.filteredGroups.length===0)return;let n=this.filteredGroups[this.currentGroupIndex],i=[...n.files].sort((s,r)=>s[e]-r[e]);if(n.files.forEach(s=>s.selected=!1),t==="earlier"){let s=i[0];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}else{let s=i[i.length-1];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}this.renderCurrentGroup()}clearAllSelections(){if(this.filteredGroups.length===0)return;this.filteredGroups[this.currentGroupIndex].files.forEach(t=>t.selected=!1),this.renderCurrentGroup()}invertSelections(){if(this.filteredGroups.length===0)return;this.filteredGroups[this.currentGroupIndex].files.forEach(t=>t.selected=!t.selected),this.renderCurrentGroup()}async deleteSingleFile(e,t){if(await this.showConfirmDialog("\u786E\u8BA4\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${t.file.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(t.file);let i=e.files.indexOf(t);if(i>-1&&e.files.splice(i,1),e.files.length<2){let s=this.allGroups.indexOf(e);s>-1&&this.allGroups.splice(s,1);let r=this.filteredGroups.indexOf(e);r>-1&&this.filteredGroups.splice(r,1),this.currentGroupIndex>=this.filteredGroups.length&&(this.currentGroupIndex=Math.max(0,this.filteredGroups.length-1))}this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats")),new L.Notice(`\u5DF2\u5220\u9664: ${t.file.path}`)}catch(i){new L.Notice(`\u5220\u9664\u5931\u8D25: ${i.message}`,5e3)}}async deleteSelectedInCurrentGroup(){var i,s,r;if(this.isDeletingSelected||this.filteredGroups.length===0)return;let e=this.filteredGroups[this.currentGroupIndex],t=e.files.filter(d=>d.selected);if(t.length===0){new L.Notice("\u8BF7\u5148\u52FE\u9009\u8981\u5220\u9664\u7684\u6587\u4EF6");return}if(this.skipConfirmDeleteSelected?!0:await this.showConfirmDialog("\u786E\u8BA4\u6279\u91CF\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u9009\u4E2D\u7684 ${t.length} \u4E2A\u6587\u4EF6\u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`)){this.setDeleteSelectedLoading(!0);let d=0,g=0,a=[];for(let h of t)try{await this.app.fileManager.trashFile(h.file);let u=e.files.indexOf(h);u>-1&&e.files.splice(u,1),d++}catch(u){g++;let p=u!=null&&u.message?String(u.message):"\u672A\u77E5\u9519\u8BEF";a.push({path:h.file.path,message:p}),console.error(`\u5220\u9664\u5931\u8D25: ${h.file.path}`,u)}if(g>0){this.setDeleteSelectedLoading(!1),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"));let h=a.slice(0,5).map(p=>`${p.path}: ${p.message}`).join(`
 `),u=a.length>5?`
 ...\u4EE5\u53CA\u5176\u4ED6 ${a.length-5} \u6761`:"";new L.Notice(`\u5220\u9664\u5931\u8D25 ${g} \u4E2A:
-${h}${u}`,8e3);return}if(e.files.length<2){let h=this.allGroups.indexOf(e);h>-1&&this.allGroups.splice(h,1);let u=this.filteredGroups.indexOf(e);u>-1&&this.filteredGroups.splice(u,1),this.currentGroupIndex>=this.filteredGroups.length&&(this.currentGroupIndex=Math.max(0,this.filteredGroups.length-1))}this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"));let f=(r=(s=(i=t[0])==null?void 0:i.file)==null?void 0:s.basename)!=null?r:"",v=d>1?`\u7B49${d}\u4E2A\u6587\u4EF6`:"\u6587\u4EF6";new L.Notice(`\u5DF2\u5220\u9664 ${f}${v}`),this.setDeleteSelectedLoading(!1)}}setDeleteSelectedLoading(e){this.isDeletingSelected=e,this.deleteSelectedBtn&&(e?(this.deleteSelectedBtn.addClass("is-loading"),this.deleteSelectedBtn.disabled=!0):(this.deleteSelectedBtn.removeClass("is-loading"),this.deleteSelectedBtn.disabled=!1))}setQuickAction(e){this.selectedQuickAction=e,this.updateQuickActionUI(),this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup()}updateQuickActionUI(){Object.entries(this.quickActionButtons).forEach(([e,t])=>{e===this.selectedQuickAction?t.addClass("is-selected"):t.removeClass("is-selected")})}applyQuickSelectionToCurrentGroup(){if(this.filteredGroups.length===0)return;let e=this.filteredGroups[this.currentGroupIndex];if(e)switch(this.selectedQuickAction){case"ctime_earlier":this.applySelection("ctime","earlier",e);break;case"ctime_later":this.applySelection("ctime","later",e);break;case"mtime_earlier":this.applySelection("mtime","earlier",e);break;case"mtime_later":this.applySelection("mtime","later",e);break;default:break}}applySelection(e,t,n){let i=[...n.files].sort((s,r)=>{let d=s[e]-r[e];if(t==="later"){if(d!==0)return-d}else if(d!==0)return d;let g=s.file.path.includes("/"),a=r.file.path.includes("/");return g===a?0:g?-1:1});if(n.files.forEach(s=>s.selected=!1),t==="earlier"){let s=i[0];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}else{let s=i[i.length-1];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}}async openGroupDiff(e){let t=e.files.map(i=>i.file),n=async()=>{this.allGroups=this.allGroups.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2),this.allGroupsPartial&&(this.allGroupsPartial=this.allGroupsPartial.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2)),this.applyFilter(),this.currentGroupIndex>=this.filteredGroups.length&&(this.currentGroupIndex=Math.max(0,this.filteredGroups.length-1)),this.renderCurrentGroup()};t.length===2?await this.plugin.openDiffView(t[0],t[1],n):t.length>=3&&await this.plugin.openMultiDiffView(t.slice(0,3),n)}nextGroup(){if(this.filteredGroups.length!==0){if(this.currentGroupIndex>=this.filteredGroups.length-1){new L.Notice("\u5DF2\u5230\u6700\u540E\u4E00\u7EC4");return}this.currentGroupIndex++,this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"))}}showConfirmDialog(e,t){return new Promise(n=>{new z(this.app,e,t,n).open()})}onClose(){let{contentEl:e}=this;e.empty()}};var me='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',$=class{constructor(l){this.groupElements=new Map;this.app=l.app,this.plugin=l.plugin,this.container=l.container,this.groups=l.groups,this.onDeleteFile=l.onDeleteFile,this.onOpenDiff=l.onOpenDiff}render(){if(this.container.empty(),this.container.addClass("duplicate-list-container"),this.groupElements.clear(),this.groups.length===0){this.container.createDiv({cls:"duplicate-list-empty"}).setText("\u6CA1\u6709\u5339\u914D\u7684\u6570\u636E");return}let l=document.createDocumentFragment();this.groups.forEach((e,t)=>{let n=this.renderGroup(e,t);l.appendChild(n),this.groupElements.set(t,n)}),this.container.appendChild(l)}renderGroup(l,e){let t=document.createElement("div");t.className="duplicate-group",t.dataset.groupIndex=String(e);let n=document.createElement("div");n.className="duplicate-group-header";let i=document.createElement("span");i.className="duplicate-group-name",i.textContent=`\u{1F4C4} ${compactGroupName(l.basename)}`,i.title=l.basename,n.appendChild(i);let s=document.createElement("span");s.className="duplicate-group-count",s.textContent=`${l.files.length} \u4E2A\u6587\u4EF6`,n.appendChild(s);let r=document.createElement("button");r.className="duplicate-diff-btn",r.textContent="Diff \u5BF9\u6BD4",r.addEventListener("click",()=>this.onOpenDiff(l)),n.appendChild(r),t.appendChild(n);let d=document.createElement("table");d.className="duplicate-table";let g=document.createElement("thead"),a=document.createElement("tr");["\u9009\u62E9","\u8DEF\u5F84","\u521B\u5EFA\u65F6\u95F4","\u4FEE\u6539\u65F6\u95F4","\u64CD\u4F5C"].forEach(v=>{let h=document.createElement("th");h.textContent=v,a.appendChild(h)}),g.appendChild(a),d.appendChild(g);let f=document.createElement("tbody");return l.files.forEach(v=>{let h=this.renderFileRow(l,v);f.appendChild(h)}),d.appendChild(f),t.appendChild(d),t}renderFileRow(l,e){let t=document.createElement("tr"),n=document.createElement("td"),i=document.createElement("input");i.type="checkbox",i.checked=e.selected,i.addEventListener("change",()=>{e.selected=i.checked}),n.appendChild(i),t.appendChild(n);let s=document.createElement("td");s.className="duplicate-path-cell";let r=document.createElement("a");r.className="duplicate-file-link",r.textContent=e.file.path,r.title=e.file.path,r.addEventListener("click",v=>{v.preventDefault(),this.app.workspace.openLinkText(e.file.path,"",!1)}),s.appendChild(r),t.appendChild(s);let d=document.createElement("td");d.textContent=this.formatTime(e.ctime),t.appendChild(d);let g=document.createElement("td");g.textContent=this.formatTime(e.mtime),t.appendChild(g);let a=document.createElement("td");a.className="duplicate-action-cell";let f=document.createElement("button");return f.className="duplicate-delete-btn",f.innerHTML=me,f.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6"),f.addEventListener("click",async()=>{await this.onDeleteFile(l,e)}),a.appendChild(f),t.appendChild(a),t}formatTime(l){return l?new Date(l).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"-"}updateGroups(l){this.groups=l,this.render()}removeGroup(l){let e=this.groupElements.get(l);e&&(e.remove(),this.groupElements.delete(l))}refreshGroup(l){let e=this.groups[l];if(!e)return;let t=this.groupElements.get(l);if(t){let n=this.renderGroup(e,l);t.replaceWith(n),this.groupElements.set(l,n)}}cleanup(){this.groupElements.clear()}};var W="file-diff-view",Q="multi-file-diff-view",U={partialTitleAlnumMinLength:10,partialTitleCjkMinLength:6,skipConfirmDeleteSelected:!1},k=class extends E.FuzzySuggestModal{constructor(e,t,n){super(e);this.onChoose=t,this.excludeFile=n,this.setPlaceholder("\u9009\u62E9\u8981\u6BD4\u8F83\u7684\u6587\u4EF6...")}getItems(){return this.app.vault.getMarkdownFiles().filter(e=>e!==this.excludeFile).sort((e,t)=>e.path.localeCompare(t.path))}getItemText(e){return e.path}onChooseItem(e,t){this.onChoose(e)}},A=class extends E.Modal{constructor(e,t,n,i){super(e);this.title=t,this.message=n,this.onConfirm=i}onOpen(){let{contentEl:e}=this;e.empty(),e.createEl("h2",{text:this.title}),e.createEl("p",{text:this.message});let t=e.createDiv({cls:"modal-button-container"});t.style.display="flex",t.style.justifyContent="flex-end",t.style.gap="8px",t.style.marginTop="20px",t.createEl("button",{text:"\u53D6\u6D88"}).addEventListener("click",()=>{this.onConfirm(!1),this.close()}),t.createEl("button",{text:"\u786E\u8BA4\u5220\u9664",cls:"mod-warning"}).addEventListener("click",()=>{this.onConfirm(!0),this.close()})}onClose(){let{contentEl:e}=this;e.empty()}},J=class extends E.ItemView{constructor(e){super(e);this.file1=null;this.file2=null;this.content1="";this.content2=""}getViewType(){return W}getDisplayText(){return this.file1&&this.file2?`Diff: ${this.file1.basename} \u2194 ${this.file2.basename}`:"File Diff"}getIcon(){return"git-compare"}async setFiles(e,t,n){this.file1=e,this.file2=t,this.content1=await this.app.vault.read(e),this.content2=await this.app.vault.read(t),this.onFileDeleted=n,this.render()}async deleteFile(e,t){if(!e)return;if(await this.showConfirmDialog(`\u786E\u8BA4\u5220\u9664${t}`,`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${e.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(e),this.onFileDeleted&&this.onFileDeleted(),this.leaf.detach()}catch(i){new E.Notice(`\u5220\u9664\u6587\u4EF6\u5931\u8D25: ${i.message}`,5e3),console.error("\u5220\u9664\u6587\u4EF6\u5931\u8D25:",i)}}showConfirmDialog(e,t){return new Promise(n=>{new A(this.app,e,t,n).open()})}render(){var h,u;let e=this.containerEl.children[1];e.empty(),e.addClass("diff-view-container");let t=e.createDiv({cls:"diff-header"}),n=t.createDiv({cls:"diff-file-info diff-file-old"});n.createSpan({cls:"diff-file-label",text:"\u6587\u4EF6\u4E00\uFF08\u5DE6\uFF09: "}),n.createSpan({cls:"diff-file-name",text:((h=this.file1)==null?void 0:h.path)||""});let i=n.createSpan({cls:"diff-file-delete clickable-icon"});i.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6\u4E00"),i.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',i.addEventListener("click",async()=>{await this.deleteFile(this.file1,"\u6587\u4EF6\u4E00")});let s=t.createDiv({cls:"diff-file-info diff-file-new"});s.createSpan({cls:"diff-file-label",text:"\u6587\u4EF6\u4E8C\uFF08\u53F3\uFF09: "}),s.createSpan({cls:"diff-file-name",text:((u=this.file2)==null?void 0:u.path)||""});let r=s.createSpan({cls:"diff-file-delete clickable-icon"});r.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6\u4E8C"),r.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',r.addEventListener("click",async()=>{await this.deleteFile(this.file2,"\u6587\u4EF6\u4E8C")});let d=this.calculateStats(),g=t.createDiv({cls:"diff-stats"});if(g.createSpan({cls:"diff-stat-add",text:`+${d.additions}`}),g.createSpan({cls:"diff-stat-del",text:`-${d.deletions}`}),!q(this.content1,this.content2).some(p=>p.added||p.removed)){e.createDiv({cls:"diff-no-change"}).setText("\u4E24\u4E2A\u6587\u4EF6\u5185\u5BB9\u76F8\u540C\uFF0C\u6CA1\u6709\u5DEE\u5F02");return}let v=e.createDiv({cls:"diff-content-split"});this.renderSplitDiff(v)}calculateStats(){let e=H(this.content1,this.content2),t=0,n=0;return e.forEach(i=>{i.added?t+=i.value.length:i.removed&&(n+=i.value.length)}),{additions:t,deletions:n}}renderSplitDiff(e){let t=this.content1.split(`
+${h}${u}`,8e3);return}if(e.files.length<2){let h=this.allGroups.indexOf(e);h>-1&&this.allGroups.splice(h,1);let u=this.filteredGroups.indexOf(e);u>-1&&this.filteredGroups.splice(u,1),this.currentGroupIndex>=this.filteredGroups.length&&(this.currentGroupIndex=Math.max(0,this.filteredGroups.length-1))}this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"));let f=(r=(s=(i=t[0])==null?void 0:i.file)==null?void 0:s.basename)!=null?r:"",v=d>1?`\u7B49${d}\u4E2A\u6587\u4EF6`:"\u6587\u4EF6";new L.Notice(`\u5DF2\u5220\u9664 ${f}${v}`),this.setDeleteSelectedLoading(!1)}}setDeleteSelectedLoading(e){this.isDeletingSelected=e,this.deleteSelectedBtn&&(e?(this.deleteSelectedBtn.addClass("is-loading"),this.deleteSelectedBtn.disabled=!0):(this.deleteSelectedBtn.removeClass("is-loading"),this.deleteSelectedBtn.disabled=!1))}setQuickAction(e){this.selectedQuickAction=e,this.updateQuickActionUI(),this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup()}updateQuickActionUI(){Object.entries(this.quickActionButtons).forEach(([e,t])=>{e===this.selectedQuickAction?t.addClass("is-selected"):t.removeClass("is-selected")})}applyQuickSelectionToCurrentGroup(){if(this.filteredGroups.length===0)return;let e=this.filteredGroups[this.currentGroupIndex];if(e)switch(this.selectedQuickAction){case"ctime_earlier":this.applySelection("ctime","earlier",e);break;case"ctime_later":this.applySelection("ctime","later",e);break;case"mtime_earlier":this.applySelection("mtime","earlier",e);break;case"mtime_later":this.applySelection("mtime","later",e);break;default:break}}applySelection(e,t,n){let i=[...n.files].sort((s,r)=>{let d=s[e]-r[e];if(t==="later"){if(d!==0)return-d}else if(d!==0)return d;let g=s.file.path.includes("/"),a=r.file.path.includes("/");return g===a?0:g?-1:1});if(n.files.forEach(s=>s.selected=!1),t==="earlier"){let s=i[0];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}else{let s=i[i.length-1];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}}async openGroupDiff(e){let t=e.files.map(i=>i.file),n=async()=>{this.allGroups=this.allGroups.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2),this.allGroupsPartial&&(this.allGroupsPartial=this.allGroupsPartial.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2)),this.applyFilter(),this.currentGroupIndex>=this.filteredGroups.length&&(this.currentGroupIndex=Math.max(0,this.filteredGroups.length-1)),this.renderCurrentGroup()};t.length>=2&&await this.plugin.openMergeView(t,n)}nextGroup(){if(this.filteredGroups.length!==0){if(this.currentGroupIndex>=this.filteredGroups.length-1){new L.Notice("\u5DF2\u5230\u6700\u540E\u4E00\u7EC4");return}this.currentGroupIndex++,this.applyQuickSelectionToCurrentGroup(),this.renderCurrentGroup(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"))}}showConfirmDialog(e,t){return new Promise(n=>{new z(this.app,e,t,n).open()})}onClose(){let{contentEl:e}=this;e.empty()}};var me='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',$=class{constructor(l){this.groupElements=new Map;this.app=l.app,this.plugin=l.plugin,this.container=l.container,this.groups=l.groups,this.onDeleteFile=l.onDeleteFile,this.onOpenDiff=l.onOpenDiff}render(){if(this.container.empty(),this.container.addClass("duplicate-list-container"),this.groupElements.clear(),this.groups.length===0){this.container.createDiv({cls:"duplicate-list-empty"}).setText("\u6CA1\u6709\u5339\u914D\u7684\u6570\u636E");return}let l=document.createDocumentFragment();this.groups.forEach((e,t)=>{let n=this.renderGroup(e,t);l.appendChild(n),this.groupElements.set(t,n)}),this.container.appendChild(l)}renderGroup(l,e){let t=document.createElement("div");t.className="duplicate-group",t.dataset.groupIndex=String(e);let n=document.createElement("div");n.className="duplicate-group-header";let i=document.createElement("span");i.className="duplicate-group-name",i.textContent=`\u{1F4C4} ${compactGroupName(l.basename)}`,i.title=l.basename,n.appendChild(i);let s=document.createElement("span");s.className="duplicate-group-count",s.textContent=`${l.files.length} \u4E2A\u6587\u4EF6`,n.appendChild(s);let r=document.createElement("button");r.className="duplicate-diff-btn",r.textContent="Diff \u5BF9\u6BD4",r.addEventListener("click",()=>this.onOpenDiff(l)),n.appendChild(r),t.appendChild(n);let d=document.createElement("table");d.className="duplicate-table";let g=document.createElement("thead"),a=document.createElement("tr");["\u9009\u62E9","\u8DEF\u5F84","\u521B\u5EFA\u65F6\u95F4","\u4FEE\u6539\u65F6\u95F4","\u64CD\u4F5C"].forEach(v=>{let h=document.createElement("th");h.textContent=v,a.appendChild(h)}),g.appendChild(a),d.appendChild(g);let f=document.createElement("tbody");return l.files.forEach(v=>{let h=this.renderFileRow(l,v);f.appendChild(h)}),d.appendChild(f),t.appendChild(d),t}renderFileRow(l,e){let t=document.createElement("tr"),n=document.createElement("td"),i=document.createElement("input");i.type="checkbox",i.checked=e.selected,i.addEventListener("change",()=>{e.selected=i.checked}),n.appendChild(i),t.appendChild(n);let s=document.createElement("td");s.className="duplicate-path-cell";let r=document.createElement("a");r.className="duplicate-file-link",r.textContent=e.file.path,r.title=e.file.path,r.addEventListener("click",v=>{v.preventDefault(),this.app.workspace.openLinkText(e.file.path,"",!1)}),s.appendChild(r),t.appendChild(s);let d=document.createElement("td");d.textContent=this.formatTime(e.ctime),t.appendChild(d);let g=document.createElement("td");g.textContent=this.formatTime(e.mtime),t.appendChild(g);let a=document.createElement("td");a.className="duplicate-action-cell";let f=document.createElement("button");return f.className="duplicate-delete-btn",f.innerHTML=me,f.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6"),f.addEventListener("click",async()=>{await this.onDeleteFile(l,e)}),a.appendChild(f),t.appendChild(a),t}formatTime(l){return l?new Date(l).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"-"}updateGroups(l){this.groups=l,this.render()}removeGroup(l){let e=this.groupElements.get(l);e&&(e.remove(),this.groupElements.delete(l))}refreshGroup(l){let e=this.groups[l];if(!e)return;let t=this.groupElements.get(l);if(t){let n=this.renderGroup(e,l);t.replaceWith(n),this.groupElements.set(l,n)}}cleanup(){this.groupElements.clear()}};var W="file-diff-view",Q="multi-file-diff-view",U={partialTitleAlnumMinLength:10,partialTitleCjkMinLength:6,skipConfirmDeleteSelected:!1},k=class extends E.FuzzySuggestModal{constructor(e,t,n){super(e);this.onChoose=t,this.excludeFile=n,this.setPlaceholder("\u9009\u62E9\u8981\u6BD4\u8F83\u7684\u6587\u4EF6...")}getItems(){return this.app.vault.getMarkdownFiles().filter(e=>e!==this.excludeFile).sort((e,t)=>e.path.localeCompare(t.path))}getItemText(e){return e.path}onChooseItem(e,t){this.onChoose(e)}},A=class extends E.Modal{constructor(e,t,n,i){super(e);this.title=t,this.message=n,this.onConfirm=i}onOpen(){let{contentEl:e}=this;e.empty(),e.createEl("h2",{text:this.title}),e.createEl("p",{text:this.message});let t=e.createDiv({cls:"modal-button-container"});t.style.display="flex",t.style.justifyContent="flex-end",t.style.gap="8px",t.style.marginTop="20px",t.createEl("button",{text:"\u53D6\u6D88"}).addEventListener("click",()=>{this.onConfirm(!1),this.close()}),t.createEl("button",{text:"\u786E\u8BA4\u5220\u9664",cls:"mod-warning"}).addEventListener("click",()=>{this.onConfirm(!0),this.close()})}onClose(){let{contentEl:e}=this;e.empty()}},J=class extends E.ItemView{constructor(e){super(e);this.file1=null;this.file2=null;this.content1="";this.content2=""}getViewType(){return W}getDisplayText(){return this.file1&&this.file2?`Diff: ${this.file1.basename} \u2194 ${this.file2.basename}`:"File Diff"}getIcon(){return"git-compare"}async setFiles(e,t,n){this.file1=e,this.file2=t,this.content1=await this.app.vault.read(e),this.content2=await this.app.vault.read(t),this.onFileDeleted=n,this.render()}async deleteFile(e,t){if(!e)return;if(await this.showConfirmDialog(`\u786E\u8BA4\u5220\u9664${t}`,`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${e.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(e),this.onFileDeleted&&this.onFileDeleted(),this.leaf.detach()}catch(i){new E.Notice(`\u5220\u9664\u6587\u4EF6\u5931\u8D25: ${i.message}`,5e3),console.error("\u5220\u9664\u6587\u4EF6\u5931\u8D25:",i)}}showConfirmDialog(e,t){return new Promise(n=>{new A(this.app,e,t,n).open()})}render(){var h,u;let e=this.containerEl.children[1];e.empty(),e.addClass("diff-view-container");let t=e.createDiv({cls:"diff-header"}),n=t.createDiv({cls:"diff-file-info diff-file-old"});n.createSpan({cls:"diff-file-label",text:"\u6587\u4EF6\u4E00\uFF08\u5DE6\uFF09: "}),n.createSpan({cls:"diff-file-name",text:((h=this.file1)==null?void 0:h.path)||""});let i=n.createSpan({cls:"diff-file-delete clickable-icon"});i.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6\u4E00"),i.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',i.addEventListener("click",async()=>{await this.deleteFile(this.file1,"\u6587\u4EF6\u4E00")});let s=t.createDiv({cls:"diff-file-info diff-file-new"});s.createSpan({cls:"diff-file-label",text:"\u6587\u4EF6\u4E8C\uFF08\u53F3\uFF09: "}),s.createSpan({cls:"diff-file-name",text:((u=this.file2)==null?void 0:u.path)||""});let r=s.createSpan({cls:"diff-file-delete clickable-icon"});r.setAttribute("aria-label","\u5220\u9664\u6587\u4EF6\u4E8C"),r.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',r.addEventListener("click",async()=>{await this.deleteFile(this.file2,"\u6587\u4EF6\u4E8C")});let d=this.calculateStats(),g=t.createDiv({cls:"diff-stats"});if(g.createSpan({cls:"diff-stat-add",text:`+${d.additions}`}),g.createSpan({cls:"diff-stat-del",text:`-${d.deletions}`}),!q(this.content1,this.content2).some(p=>p.added||p.removed)){e.createDiv({cls:"diff-no-change"}).setText("\u4E24\u4E2A\u6587\u4EF6\u5185\u5BB9\u76F8\u540C\uFF0C\u6CA1\u6709\u5DEE\u5F02");return}let v=e.createDiv({cls:"diff-content-split"});this.renderSplitDiff(v)}calculateStats(){let e=H(this.content1,this.content2),t=0,n=0;return e.forEach(i=>{i.added?t+=i.value.length:i.removed&&(n+=i.value.length)}),{additions:t,deletions:n}}renderSplitDiff(e){let t=this.content1.split(`
 `),n=this.content2.split(`
 `),i=q(this.content1,this.content2),s=[],r=0,d=0;i.forEach(h=>{let u=h.value.split(`
 `);u[u.length-1]===""&&u.pop(),h.added?u.forEach(p=>{s.push({left:null,right:p,type:"added"}),d++}):h.removed?u.forEach(p=>{s.push({left:p,right:null,type:"removed"}),r++}):u.forEach(p=>{s.push({left:p,right:p,type:"same"}),r++,d++})});let g=[],a=0;for(;a<s.length;){let h=s[a];if(h.type==="removed"){let u=[h.left],p=a+1;for(;p<s.length&&s[p].type==="removed";)u.push(s[p].left),p++;let o=[];for(;p<s.length&&s[p].type==="added";)o.push(s[p].right),p++;let m=Math.max(u.length,o.length);for(let w=0;w<m;w++){let x=w<u.length?u[w]:null,y=w<o.length?o[w]:null;x!==null&&y!==null?g.push({left:x,right:y,type:"modified"}):x!==null?g.push({left:x,right:null,type:"removed"}):y!==null&&g.push({left:null,right:y,type:"added"})}a=p}else g.push(h),a++}let f=1,v=1;g.forEach(h=>{let u=e.createDiv({cls:"diff-row"}),p=u.createDiv({cls:"diff-col diff-col-left"});if(h.left!==null){h.type==="removed"?p.addClass("diff-line-del"):h.type==="modified"&&p.addClass("diff-line-modified-old"),p.createSpan({cls:"diff-line-num",text:String(f++)});let m=p.createSpan({cls:"diff-line-content"});h.type==="modified"&&h.right!==null?this.renderCharDiff(m,h.left,h.right,"old"):m.setText(h.left||" ")}else p.addClass("diff-line-empty"),p.createSpan({cls:"diff-line-num",text:""}),p.createSpan({cls:"diff-line-content",text:" "});let o=u.createDiv({cls:"diff-col diff-col-right"});if(h.right!==null){h.type==="added"?o.addClass("diff-line-add"):h.type==="modified"&&o.addClass("diff-line-modified-new"),o.createSpan({cls:"diff-line-num",text:String(v++)});let m=o.createSpan({cls:"diff-line-content"});h.type==="modified"&&h.left!==null?this.renderCharDiff(m,h.left,h.right,"new"):m.setText(h.right||" ")}else o.addClass("diff-line-empty"),o.createSpan({cls:"diff-line-num",text:""}),o.createSpan({cls:"diff-line-content",text:" "})})}renderCharDiff(e,t,n,i){H(t,n).forEach(r=>{if(i==="old")if(r.removed){let d=e.createSpan({cls:"diff-char-del",text:r.value})}else r.added||e.createSpan({text:r.value});else if(r.added){let d=e.createSpan({cls:"diff-char-add",text:r.value})}else r.removed||e.createSpan({text:r.value})}),e.textContent===""&&e.setText(" ")}async onOpen(){}async onClose(){}},Y=class extends E.ItemView{constructor(e){super(e);this.files=[];this.contents=[]}getViewType(){return Q}getDisplayText(){return this.files.length>0?`Diff: ${this.files.map(e=>e.basename).join(" \u2194 ")}`:"Multi File Diff"}getIcon(){return"git-compare"}async setFiles(e,t){this.files=e,this.contents=await Promise.all(e.map(n=>this.app.vault.read(n))),this.onFileDeleted=t,this.render()}async deleteFile(e,t){if(await this.showConfirmDialog(`\u786E\u8BA4\u5220\u9664\u6587\u4EF6${t+1}`,`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${e.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(e),this.files.splice(t,1),this.contents.splice(t,1),this.onFileDeleted&&this.onFileDeleted(),this.files.length>=2?(this.render(),new E.Notice(`\u5DF2\u5220\u9664\u6587\u4EF6\uFF0C\u7EE7\u7EED\u5BF9\u6BD4\u5269\u4F59 ${this.files.length} \u4E2A\u6587\u4EF6`)):this.leaf.detach()}catch(i){new E.Notice(`\u5220\u9664\u6587\u4EF6\u5931\u8D25: ${i.message}`,5e3)}}showConfirmDialog(e,t){return new Promise(n=>{new A(this.app,e,t,n).open()})}render(){let e=this.containerEl.children[1];e.empty(),e.addClass("diff-view-container"),e.addClass("multi-diff-view");let t=e.createDiv({cls:"diff-header multi-diff-header"});if(this.files.forEach((s,r)=>{let d=t.createDiv({cls:`diff-file-info diff-file-${r}`});d.createSpan({cls:"diff-file-label",text:`\u6587\u4EF6${r+1}: `}),d.createSpan({cls:"diff-file-name",text:s.path});let g=d.createSpan({cls:"diff-file-delete clickable-icon"});g.setAttribute("aria-label",`\u5220\u9664\u6587\u4EF6${r+1}`),g.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>',g.addEventListener("click",()=>this.deleteFile(s,r))}),this.contents.every(s=>s===this.contents[0])){e.createDiv({cls:"diff-no-change"}).setText(`${this.files.length}\u4E2A\u6587\u4EF6\u5185\u5BB9\u76F8\u540C\uFF0C\u6CA1\u6709\u5DEE\u5F02`);return}let i=e.createDiv({cls:"diff-content-split multi-diff-content"});i.style.setProperty("--column-count",String(this.files.length)),this.renderMultiDiff(i)}renderMultiDiff(e){let t=this.contents.map(i=>i.split(`
-`)),n=Math.max(...t.map(i=>i.length));for(let i=0;i<n;i++){let s=e.createDiv({cls:"diff-row"}),r=t.map(a=>{var f;return(f=a[i])!=null?f:null}),d=r.filter(a=>a!==null),g=d.length>0&&!d.every(a=>a===d[0]);r.forEach((a,f)=>{let v=s.createDiv({cls:"diff-col"});if(a!==null){if(g){let u=r.filter(p=>p===a).length;u===1?v.addClass("diff-line-unique"):u<this.files.length&&v.addClass("diff-line-partial")}v.createSpan({cls:"diff-line-num",text:String(i+1)});let h=v.createSpan({cls:"diff-line-content"});g&&d.length>1?this.renderCharDiffMulti(h,a,r,f):h.setText(a||" ")}else v.addClass("diff-line-empty"),v.createSpan({cls:"diff-line-num",text:""}),v.createSpan({cls:"diff-line-content",text:" "})})}}renderCharDiffMulti(e,t,n,i){let s=n.filter((g,a)=>g!==null&&a!==i);if(s.length===0){e.setText(t||" ");return}let r=s.find(g=>g!==t)||s[0];H(r,t).forEach(g=>{g.added?e.createSpan({cls:"diff-char-add",text:g.value}):g.removed||e.createSpan({text:g.value})}),e.textContent===""&&e.setText(" ")}async onOpen(){}async onClose(){}},X=class extends E.Modal{constructor(e,t){super(e);this.allGroups=[];this.filteredGroups=[];this.allGroupsPartial=[];this.filterMode="title_content";this.containerEl_content=null;this.isScanning=!1;this.scanAborted=!1;this.contentsLoaded=!1;this.statsDiv=null;this.progressContainer=null;this.fileMap=new Map;this.duplicateList=null;this.plugin=t}async onOpen(){let{contentEl:e}=this;e.empty(),e.addClass("duplicate-files-modal"),this.modalEl.style.width="90vw",this.modalEl.style.maxWidth="1200px",this.modalEl.style.height="80vh";let t=e.createDiv({cls:"duplicate-header"});t.createEl("h2",{text:"\u5168\u5C40\u91CD\u590D\u6587\u4EF6\u67E5\u627E"});let n=t.createSpan({cls:"duplicate-header-icon"});n.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>',this.renderFilterBar();let i=P({container:e,onCancel:()=>{this.scanAborted=!0,this.close()}});if(this.progressContainer=i.root,await this.scanDuplicateFiles(i.setProgress),!this.scanAborted){if(this.progressContainer&&(this.progressContainer.remove(),this.progressContainer=null),this.allGroups.length===0){let s=e.createDiv({cls:"duplicate-empty"});s.createSpan({cls:"duplicate-empty-icon",text:"\u2713"}),s.createEl("p",{text:"\u592A\u68D2\u4E86\uFF01\u672A\u627E\u5230\u91CD\u590D\u6587\u4EF6\u540D\u7684\u7B14\u8BB0"});return}this.renderMainUI()}}renderMainUI(){let{contentEl:e}=this;this.statsDiv&&this.updateStats(this.statsDiv),this.containerEl_content=e.createDiv({cls:"duplicate-content"}),this.renderGroups();let t=e.createDiv({cls:"duplicate-action-bar"}),n=t.createDiv({cls:"duplicate-action-left"});n.createEl("span",{text:"\u5FEB\u901F\u52FE\u9009:",cls:"action-label"}),[{label:"\u4FDD\u7559\u6700\u65E9\u521B\u5EFA",icon:"\u{1F4C5}",action:()=>this.selectByTime("ctime","earlier")},{label:"\u4FDD\u7559\u6700\u665A\u521B\u5EFA",icon:"\u{1F195}",action:()=>this.selectByTime("ctime","later")},{label:"\u4FDD\u7559\u6700\u65E9\u4FEE\u6539",icon:"\u270F\uFE0F",action:()=>this.selectByTime("mtime","earlier")},{label:"\u4FDD\u7559\u6700\u665A\u4FEE\u6539",icon:"\u{1F4DD}",action:()=>this.selectByTime("mtime","later")}].forEach(a=>{let f=n.createEl("button",{cls:"duplicate-quick-btn"});f.createSpan({text:a.icon,cls:"btn-icon"}),f.createSpan({text:a.label}),f.addEventListener("click",a.action)});let s=n.createEl("button",{cls:"duplicate-quick-btn duplicate-clear-btn"});s.createSpan({text:"\u6E05\u9664\u52FE\u9009"}),s.addEventListener("click",()=>this.clearAllSelections());let r=n.createEl("button",{cls:"duplicate-quick-btn"});r.createSpan({text:"\u53CD\u9009"}),r.addEventListener("click",()=>this.invertSelections());let g=t.createDiv({cls:"duplicate-action-right"}).createEl("button",{cls:"mod-warning duplicate-delete-selected-btn"});g.createSpan({cls:"btn-icon",text:"\u{1F5D1}\uFE0F"}),g.createSpan({text:"\u5220\u9664\u5DF2\u52FE\u9009"}),g.addEventListener("click",()=>this.deleteSelected())}async scanDuplicateFiles(e){this.isScanning=!0;let t=this.app.vault.getMarkdownFiles(),n=t.length,i=new Map;this.fileMap=i,e("\u6B63\u5728\u5206\u7EC4\u6587\u4EF6...",0,n,0),t.forEach(a=>{let f=a.basename;i.has(f)||i.set(f,[]),i.get(f).push(a)});let s=Array.from(i.entries()).filter(([a,f])=>f.length>=2),r=s.reduce((a,[f,v])=>a+v.length,0),d=0,g=50;e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",0,r,s.length);for(let[a,f]of s){if(this.scanAborted)return;let v=[];for(let h=0;h<f.length;h+=g){if(this.scanAborted)return;let u=f.slice(h,h+g),p=await Promise.all(u.map(async o=>{let m=await this.app.vault.adapter.stat(o.path),w="";try{w=await this.app.vault.read(o)}catch(x){w=""}return{file:o,ctime:(m==null?void 0:m.ctime)||0,mtime:(m==null?void 0:m.mtime)||0,content:w,contentLoaded:!0,selected:!1}}));v.push(...p),d+=u.length,e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",d,r,this.allGroups.length),await new Promise(o=>setTimeout(o,0))}this.allGroups.push({basename:a,files:v.sort((h,u)=>h.ctime-u.ctime)})}this.allGroups.sort((a,f)=>f.files.length-a.files.length),this.contentsLoaded=!0,this.allGroupsPartial=this.buildPartialTitleGroups(i,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength),this.applyFilter(),this.isScanning=!1}renderFilterBar(){let{contentEl:e}=this;if(this.statsDiv)return;let t=B({container:e,mode:this.filterMode,onModeChange:async n=>{this.filterMode=n,this.filterMode==="title_content"&&!this.contentsLoaded&&await this.loadContentsForFilter(),this.filterMode==="title_partial"&&(this.allGroupsPartial=this.buildPartialTitleGroups(this.fileMap,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength)),this.applyFilter()}});this.statsDiv=t.statsEl,this.updateStats(this.statsDiv)}async loadContentsForFilter(){if(this.contentsLoaded)return;let e=new E.Notice("\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9\u8FDB\u884C\u6BD4\u8F83...",0),t=0,n=this.allGroups.reduce((i,s)=>i+s.files.filter(r=>!r.contentLoaded).length,0);for(let i of this.allGroups)for(let s of i.files)if(!s.contentLoaded){try{s.content=await this.app.vault.read(s.file),s.contentLoaded=!0}catch(r){s.content="",s.contentLoaded=!0}t++,t%100===0&&(e.setMessage(`\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9... ${t}/${n}`),await new Promise(r=>setTimeout(r,0)))}this.contentsLoaded=!0,e.hide()}buildPartialTitleGroups(e,t,n){let i=Array.from(e.keys());if(t<=0&&n<=0)return[];let s=new Map,r=p=>/[a-z0-9]/i.test(p),d=p=>/[\u4e00-\u9fff]/.test(p),g=(p,o,m,w)=>{if(o<=0||p.length<o)return;let x=w?p.toLowerCase():p;for(let y=0;y<=x.length-o;y++)m.add(x.slice(y,y+o))};i.forEach(p=>{let o=new Set,m="",w="other",x=()=>{w==="alnum"?g(m,t,o,!0):w==="cjk"&&g(m,n,o,!1),m="",w="other"};for(let y of p)r(y)?(w!=="alnum"&&x(),w="alnum",m+=y):d(y)?(w!=="cjk"&&x(),w="cjk",m+=y):x();x(),o.forEach(y=>{s.has(y)||s.set(y,new Set),s.get(y).add(p)})});let a=new Map,f=p=>{var w;let o=(w=a.get(p))!=null?w:p;if(o===p)return p;let m=f(o);return a.set(p,m),m},v=(p,o)=>{let m=f(p),w=f(o);m!==w&&a.set(m,w)};i.forEach(p=>a.set(p,p)),s.forEach(p=>{let o=Array.from(p);for(let m=1;m<o.length;m++)v(o[0],o[m])});let h=new Map;i.forEach(p=>{let o=f(p);h.has(o)||h.set(o,[]),h.get(o).push(p)});let u=[];return h.forEach(p=>{let o=[];p.forEach(m=>{var x;let w=(x=e.get(m))!=null?x:[];o=o.concat(w.map(y=>{var b,D,F,C;return{file:y,ctime:(D=(b=y.stat)==null?void 0:b.ctime)!=null?D:0,mtime:(C=(F=y.stat)==null?void 0:F.mtime)!=null?C:0,contentLoaded:!1,selected:!1}}))}),o.length>=2&&u.push({basename:p.join(" / "),files:o})}),u}applyFilter(){this.filterMode==="title_content"?this.filteredGroups=this.allGroups.filter(e=>{let t=e.files.map(n=>n.content);return t.every(n=>n===t[0])}):this.filterMode==="title_exact"?this.filteredGroups=[...this.allGroups]:this.filteredGroups=[...this.allGroupsPartial],this.renderGroups(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"))}updateStats(e){e.empty();let t=this.filteredGroups.length,n=this.filteredGroups.reduce((i,s)=>i+s.files.length,0);e.setText(`\u627E\u5230 ${t} \u7EC4\u91CD\u590D\u6587\u4EF6\uFF0C\u5171 ${n} \u4E2A\u6587\u4EF6`)}renderGroups(){this.containerEl_content&&(this.duplicateList&&this.duplicateList.cleanup(),this.duplicateList=new $({app:this.app,plugin:this.plugin,container:this.containerEl_content,groups:this.filteredGroups,onDeleteFile:async(e,t)=>{await this.deleteSingleFile(e,t)},onOpenDiff:e=>{this.openGroupDiff(e)}}),this.duplicateList.render())}selectByTime(e,t){this.filteredGroups.forEach(n=>{let i=[...n.files].sort((s,r)=>s[e]-r[e]);if(n.files.forEach(s=>s.selected=!1),t==="earlier"){let s=i[0];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}else{let s=i[i.length-1];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}}),this.renderGroups()}clearAllSelections(){this.allGroups.forEach(e=>{e.files.forEach(t=>t.selected=!1)}),this.renderGroups()}invertSelections(){this.filteredGroups.forEach(e=>{e.files.forEach(t=>t.selected=!t.selected)}),this.renderGroups()}async deleteSingleFile(e,t){if(await this.showConfirmDialog("\u786E\u8BA4\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${t.file.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(t.file);let i=e.files.indexOf(t);if(i>-1&&e.files.splice(i,1),e.files.length<2){let s=this.allGroups.indexOf(e);s>-1&&this.allGroups.splice(s,1);let r=this.filteredGroups.indexOf(e);r>-1&&this.filteredGroups.splice(r,1)}this.renderGroups(),this.updateStats(this.contentEl.querySelector(".duplicate-stats")),new E.Notice(`\u5DF2\u5220\u9664: ${t.file.path}`)}catch(i){new E.Notice(`\u5220\u9664\u5931\u8D25: ${i.message}`,5e3)}}async deleteSelected(){let e=[];if(this.filteredGroups.forEach(n=>{n.files.forEach(i=>{i.selected&&e.push({group:n,fileInfo:i})})}),e.length===0){new E.Notice("\u8BF7\u5148\u52FE\u9009\u8981\u5220\u9664\u7684\u6587\u4EF6");return}if(await this.showConfirmDialog("\u786E\u8BA4\u6279\u91CF\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u9009\u4E2D\u7684 ${e.length} \u4E2A\u6587\u4EF6\u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`)){let n=0,i=0;for(let{group:s,fileInfo:r}of e)try{await this.app.fileManager.trashFile(r.file);let d=s.files.indexOf(r);d>-1&&s.files.splice(d,1),n++}catch(d){i++,console.error(`\u5220\u9664\u5931\u8D25: ${r.file.path}`,d)}this.allGroups=this.allGroups.filter(s=>s.files.length>=2),this.applyFilter(),new E.Notice(`\u5220\u9664\u5B8C\u6210: \u6210\u529F ${n} \u4E2A, \u5931\u8D25 ${i} \u4E2A`)}}async openGroupDiff(e){let t=e.files.map(i=>i.file),n=async()=>{this.allGroups=this.allGroups.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2),this.allGroupsPartial&&(this.allGroupsPartial=this.allGroupsPartial.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2)),this.applyFilter()};t.length===2?await this.plugin.openDiffView(t[0],t[1],n):t.length>=3&&await this.plugin.openMultiDiffView(t.slice(0,3),n)}showConfirmDialog(e,t){return new Promise(n=>{new A(this.app,e,t,n).open()})}onClose(){this.duplicateList&&(this.duplicateList.cleanup(),this.duplicateList=null);let{contentEl:e}=this;e.empty()}},Z=class extends E.Modal{constructor(e,t,n,i){super(e);this.selectedFiles=new Set;this.currentFile=t,this.similarFiles=n,this.onConfirm=i,this.selectedFiles.add(t)}onOpen(){let{contentEl:e}=this;e.empty(),e.addClass("similar-files-modal"),e.createEl("h2",{text:"\u67E5\u627E\u5230\u76F8\u4F3C\u6587\u4EF6"}),e.createEl("p",{text:`\u5F53\u524D\u6587\u4EF6: ${this.currentFile.basename}`}),e.createEl("p",{cls:"similar-files-hint",text:"\u8BF7\u9009\u62E9\u8981\u5BF9\u6BD4\u7684\u6587\u4EF6\uFF08\u6700\u591A\u9009\u62E93\u4E2A\uFF09:"});let t=e.createDiv({cls:"similar-files-list"}),n=t.createDiv({cls:"similar-file-item current-file"}),i=n.createEl("input",{type:"checkbox"});i.checked=!0,i.disabled=!0,n.createSpan({text:`${this.currentFile.path} (\u5F53\u524D\u6587\u4EF6)`}),this.similarFiles.forEach((g,a)=>{let f=t.createDiv({cls:"similar-file-item"}),v=f.createEl("input",{type:"checkbox"});a<2&&(v.checked=!0,this.selectedFiles.add(g)),v.addEventListener("change",()=>{if(v.checked){if(this.selectedFiles.size>=3){v.checked=!1,new E.Notice("\u6700\u591A\u53EA\u80FD\u9009\u62E93\u4E2A\u6587\u4EF6\u8FDB\u884C\u5BF9\u6BD4");return}this.selectedFiles.add(g)}else this.selectedFiles.delete(g)}),f.createSpan({text:g.path})});let s=e.createDiv({cls:"modal-button-container"});s.style.display="flex",s.style.justifyContent="flex-end",s.style.gap="8px",s.style.marginTop="20px",s.createEl("button",{text:"\u53D6\u6D88"}).addEventListener("click",()=>this.close()),s.createEl("button",{text:"\u5F00\u59CB\u5BF9\u6BD4",cls:"mod-cta"}).addEventListener("click",()=>{if(this.selectedFiles.size<2){new E.Notice("\u8BF7\u81F3\u5C11\u9009\u62E92\u4E2A\u6587\u4EF6\u8FDB\u884C\u5BF9\u6BD4");return}this.onConfirm(Array.from(this.selectedFiles)),this.close()})}onClose(){let{contentEl:e}=this;e.empty()}},N=class extends E.Plugin{constructor(){super(...arguments);this.selectedFile=null}async onload(){console.log("File Diff Plugin loaded"),await this.loadSettings(),this.addSettingTab(new K(this.app,this)),this.registerView(W,e=>new J(e)),this.registerView(Q,e=>new Y(e)),this.registerEvent(this.app.workspace.on("files-menu",(e,t)=>{let n=t.filter(i=>i instanceof E.TFile&&i.extension==="md");n.length===2&&e.addItem(i=>{i.setTitle("Diff: \u5BF9\u6BD4\u9009\u4E2D\u7684\u4E24\u4E2A\u6587\u4EF6").setIcon("git-compare").onClick(async()=>{await this.openDiffView(n[0],n[1])})})})),this.registerEvent(this.app.workspace.on("file-menu",(e,t)=>{t instanceof E.TFile&&t.extension==="md"&&(this.selectedFile?(e.addItem(n=>{var i;n.setTitle(`Diff: \u4E0E "${(i=this.selectedFile)==null?void 0:i.basename}" \u6BD4\u8F83`).setIcon("git-compare").onClick(async()=>{this.selectedFile&&(await this.openDiffView(this.selectedFile,t),this.selectedFile=null)})}),e.addItem(n=>{n.setTitle("Diff: \u91CD\u65B0\u8BBE\u4E3A\u6BD4\u8F83\u6E90").setIcon("refresh-cw").onClick(()=>{this.selectedFile=t,new E.Notice(`\u5DF2\u66F4\u65B0\u6BD4\u8F83\u6E90\u4E3A "${t.basename}"`)})}),e.addItem(n=>{n.setTitle("Diff: \u6E05\u9664\u6BD4\u8F83\u6E90").setIcon("x").onClick(()=>{this.selectedFile=null,new E.Notice("\u5DF2\u6E05\u9664\u6BD4\u8F83\u6E90")})})):e.addItem(n=>{n.setTitle("Diff: \u8BBE\u4E3A\u6BD4\u8F83\u6E90").setIcon("git-compare").onClick(()=>{this.selectedFile=t,new E.Notice(`\u5DF2\u9009\u62E9 "${t.basename}" \u4F5C\u4E3A\u6BD4\u8F83\u6E90`)})}))})),this.addCommand({id:"compare-two-files",name:"\u6BD4\u8F83\u4E24\u4E2A\u6587\u4EF6",callback:()=>{this.selectAndCompareFiles()}}),this.addCommand({id:"compare-with-current",name:"\u9009\u62E9\u6587\u4EF6\u4E0E\u5F53\u524D\u6587\u4EF6\u6BD4\u8F83",checkCallback:e=>{let t=this.app.workspace.getActiveFile();return t&&t.extension==="md"?(e||new k(this.app,async n=>{await this.openDiffView(t,n)},t).open(),!0):!1}}),this.addCommand({id:"clear-diff-source",name:"\u6E05\u9664\u6BD4\u8F83\u6E90",callback:()=>{this.selectedFile=null,new E.Notice("\u5DF2\u6E05\u9664\u6BD4\u8F83\u6E90")}}),this.addCommand({id:"find-similar-files-and-diff",name:"\u67E5\u627E\u76F8\u4F3C\u6587\u4EF6\u540D\u5E76\u5BF9\u6BD4",checkCallback:e=>{let t=this.app.workspace.getActiveFile();return t&&t.extension==="md"?(e||this.findSimilarFilesAndDiff(t),!0):!1}}),this.addCommand({id:"find-all-duplicate-files",name:"\u5168\u5C40\u67E5\u627E\u91CD\u590D\u6587\u4EF6\u540D",callback:()=>{new X(this.app,this).open()}}),this.addCommand({id:"continuous-delete-duplicate-files",name:"\u8FDE\u7EED\u5220\u9664\u91CD\u590D\u6587\u4EF6",callback:()=>{new O(this.app,this).open()}})}findSimilarFilesAndDiff(e){let t=e.basename,i=this.app.vault.getMarkdownFiles().filter(s=>s.path===e.path?!1:!!(s.basename===t||s.basename.includes(t)));if(i.length===0){new E.Notice(`\u672A\u627E\u5230\u4E0E "${t}" \u76F8\u4F3C\u7684\u6587\u4EF6`);return}new Z(this.app,e,i,async s=>{await navigator.clipboard.writeText(e.name),new E.Notice(`\u5DF2\u590D\u5236\u6587\u4EF6\u540D: ${e.name}`),s.length===2?await this.openDiffView(s[0],s[1]):s.length===3&&await this.openMultiDiffView(s)}).open()}async openMultiDiffView(e,t){let n=this.app.workspace.openPopoutLeaf();await n.setViewState({type:Q,active:!0}),await n.view.setFiles(e,t)}async selectAndCompareFiles(){new k(this.app,e=>{new k(this.app,async t=>{await this.openDiffView(e,t)},e).open()}).open()}async openDiffView(e,t,n){let i=this.app.workspace.openPopoutLeaf();await i.setViewState({type:W,active:!0}),await i.view.setFiles(e,t,n)}onunload(){console.log("File Diff Plugin unloaded"),this.selectedFile=null}async loadSettings(){let e=await this.loadData();this.settings=Object.assign({},U,e);let t=e==null?void 0:e.partialTitleMinLength;Number.isFinite(t)&&t>0&&(this.settings.partialTitleCjkMinLength=Math.floor(t))}async saveSettings(){await this.saveData(this.settings)}},K=class extends E.PluginSettingTab{constructor(e,t){super(e,t);this.plugin=t}display(){let{containerEl:e}=this;e.empty(),new E.Setting(e).setName("\u6807\u9898\u90E8\u5206\u91CD\u590D\uFF08\u5B57\u6BCD/\u6570\u5B57\uFF09\u81F3\u5C11\u8FDE\u7EED\u5B57\u7B26\u6570").setDesc("\u7528\u4E8E\u201C\u6807\u9898\u90E8\u5206\u91CD\u590D\u201D\u7B5B\u9009\u6761\u4EF6\uFF08\u5B57\u6BCD/\u6570\u5B57\u8FDE\u7EED\u7247\u6BB5\uFF09\u3002").addText(t=>{t.setPlaceholder(String(U.partialTitleAlnumMinLength)),t.setValue(String(this.plugin.settings.partialTitleAlnumMinLength)),t.onChange(async n=>{let i=Number(n);!Number.isFinite(i)||i<=0||(this.plugin.settings.partialTitleAlnumMinLength=Math.floor(i),await this.plugin.saveSettings())})}),new E.Setting(e).setName("\u6807\u9898\u90E8\u5206\u91CD\u590D\uFF08\u4E2D\u6587\uFF09\u81F3\u5C11\u8FDE\u7EED\u5B57\u7B26\u6570").setDesc("\u7528\u4E8E\u201C\u6807\u9898\u90E8\u5206\u91CD\u590D\u201D\u7B5B\u9009\u6761\u4EF6\uFF08\u4E2D\u6587\u8FDE\u7EED\u7247\u6BB5\uFF09\u3002").addText(t=>{t.setPlaceholder(String(U.partialTitleCjkMinLength)),t.setValue(String(this.plugin.settings.partialTitleCjkMinLength)),t.onChange(async n=>{let i=Number(n);!Number.isFinite(i)||i<=0||(this.plugin.settings.partialTitleCjkMinLength=Math.floor(i),await this.plugin.saveSettings())})})}};
+`)),n=Math.max(...t.map(i=>i.length));for(let i=0;i<n;i++){let s=e.createDiv({cls:"diff-row"}),r=t.map(a=>{var f;return(f=a[i])!=null?f:null}),d=r.filter(a=>a!==null),g=d.length>0&&!d.every(a=>a===d[0]);r.forEach((a,f)=>{let v=s.createDiv({cls:"diff-col"});if(a!==null){if(g){let u=r.filter(p=>p===a).length;u===1?v.addClass("diff-line-unique"):u<this.files.length&&v.addClass("diff-line-partial")}v.createSpan({cls:"diff-line-num",text:String(i+1)});let h=v.createSpan({cls:"diff-line-content"});g&&d.length>1?this.renderCharDiffMulti(h,a,r,f):h.setText(a||" ")}else v.addClass("diff-line-empty"),v.createSpan({cls:"diff-line-num",text:""}),v.createSpan({cls:"diff-line-content",text:" "})})}}renderCharDiffMulti(e,t,n,i){let s=n.filter((g,a)=>g!==null&&a!==i);if(s.length===0){e.setText(t||" ");return}let r=s.find(g=>g!==t)||s[0];H(r,t).forEach(g=>{g.added?e.createSpan({cls:"diff-char-add",text:g.value}):g.removed||e.createSpan({text:g.value})}),e.textContent===""&&e.setText(" ")}async onOpen(){}async onClose(){}};
+
+/* ===================== 多文件合并对比视图（merge-diff-view） ===================== */
+// 左边是「源文件」——合并后保留它的文件名，可以直接编辑；右边是它与当前「对比对象」的差异，
+// 每处差异都能一键采用到源文件，看完后把其余文件删掉。文件数量不限，对比对象切换时才读取内容。
+
+var MD_VIEW_TYPE = "merge-diff-view";
+var MD_MAX_HISTORY = 100; // 撤销记录最多保留的步数
+var MD_CARD_LIMIT = 200;  // 差异列表一次最多渲染的卡片数，剩下的点「显示更多」
+var MD_ROW_LIMIT = 80;    // 单个差异卡片默认最多显示的行数，超出可展开
+
+function mdComponentLines(value) {
+  // jsdiff 的行对比结果由若干整行组成，每行都带结尾换行：按换行拆开后去掉末尾那个空串。
+  var lines = value.split("\n");
+  lines.pop();
+  return lines;
+}
+
+// 把逐行对比结果归并成差异块。srcStart 是源文件中的起始行（0 起；源文件没有对应行时表示插在这一行之后）。
+function buildHunks(srcText, otherText) {
+  var withFinalNewline = function (text) { return text.endsWith("\n") ? text : text + "\n"; };
+  var comps = q(withFinalNewline(srcText), withFinalNewline(otherText));
+  var hunks = [], additions = 0, deletions = 0, srcLine = 0, otherLine = 0;
+  for (var i = 0; i < comps.length; i++) {
+    var comp = comps[i];
+    if (!comp.added && !comp.removed) {
+      var same = mdComponentLines(comp.value).length;
+      srcLine += same;
+      otherLine += same;
+      continue;
+    }
+    var srcLines = [], otherLines = [];
+    while (i < comps.length && (comps[i].added || comps[i].removed)) {
+      var lines = mdComponentLines(comps[i].value);
+      var sink = comps[i].removed ? srcLines : otherLines;
+      for (var j = 0; j < lines.length; j++) sink.push(lines[j]);
+      i++;
+    }
+    i--;
+    hunks.push({ srcStart: srcLine, otherStart: otherLine, srcLines: srcLines, otherLines: otherLines });
+    srcLine += srcLines.length;
+    otherLine += otherLines.length;
+    deletions += srcLines.length;
+    additions += otherLines.length;
+  }
+  return { hunks: hunks, additions: additions, deletions: deletions };
+}
+
+// 用对比对象的对应行替换源文件里的这个差异块。
+function applyHunk(sourceText, hunk) {
+  var lines = sourceText.split("\n");
+  return lines.slice(0, hunk.srcStart).concat(hunk.otherLines, lines.slice(hunk.srcStart + hunk.srcLines.length)).join("\n");
+}
+
+// 差异块的身份只看内容：行号会随编辑变化，而「忽略」要在重新对比之后继续有效。
+function hunkKey(hunk) {
+  return hunk.srcLines.join("\n") + "\u0000" + hunk.otherLines.join("\n");
+}
+function hunkLinesStart(hunk) {
+  return hunk.srcStart;
+}
+function hunkLinesEnd(hunk) {
+  // 源文件没有对应行的差异（纯插入）：算作插在 srcStart 这一行的前面
+  return hunk.srcStart + Math.max(hunk.srcLines.length, 1);
+}
+function hunkContainsLine(hunk, line) {
+  return line >= hunkLinesStart(hunk) && line < hunkLinesEnd(hunk);
+}
+function hunkLocationLabel(hunk) {
+  var start = hunk.srcStart + 1, end = hunk.srcStart + hunk.srcLines.length;
+  if (!hunk.srcLines.length) return hunk.srcStart === 0 ? "文件开头" : `第 ${hunk.srcStart} 行之后`;
+  return start === end ? `第 ${start} 行` : `第 ${start}–${end} 行`;
+}
+function hunkKindLabel(hunk) {
+  var paired = Math.min(hunk.srcLines.length, hunk.otherLines.length);
+  var parts = [];
+  if (paired) parts.push(`替换 ${paired} 行`);
+  if (hunk.srcLines.length > paired) parts.push(`删除 ${hunk.srcLines.length - paired} 行`);
+  if (hunk.otherLines.length > paired) parts.push(`新增 ${hunk.otherLines.length - paired} 行`);
+  return parts.join("、");
+}
+function hunkActionLabel(hunk) {
+  if (!hunk.srcLines.length) return "插入到源文件";
+  if (!hunk.otherLines.length) return "从源文件删除这些行";
+  return "用右侧内容替换";
+}
+
+function countLines(text) {
+  return text.length ? text.split("\n").length - 1 : 0;
+}
+function lineStartOffset(text, line) {
+  var offset = 0;
+  for (var i = 0; i < line; i++) {
+    var found = text.indexOf("\n", offset);
+    if (found < 0) return text.length;
+    offset = found + 1;
+  }
+  return offset;
+}
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function formatMtime(ms) {
+  return ms ? new Date(ms).toLocaleString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "-";
+}
+
+// 对比窗口的尺寸：要放得下编辑区和差异列表，又不能超出屏幕（Obsidian 要求至少 600×600）
+function mdPopoutSize() {
+  var screen = (typeof window !== "undefined" && window.screen) || {};
+  var availWidth = screen.availWidth || 1360, availHeight = screen.availHeight || 900;
+  return {
+    width: Math.max(600, Math.min(1320, availWidth - 40)),
+    height: Math.max(600, Math.min(860, availHeight - 80)),
+  };
+}
+
+class MergeDiffView extends E.ItemView {
+  constructor(leaf) {
+    super(leaf);
+    this.files = [];          // 参与对比的全部文件
+    this.sourceIndex = 0;     // 源文件在 files 里的下标（合并后保留它的文件名）
+    this.targetIndex = -1;    // 当前对比对象的下标；-1 表示已经没有对比对象
+    this.texts = new Map();   // 对比对象的内容缓存：文件 -> 已统一成 LF 换行的文本
+    this.sourceText = "";     // 编辑区里的当前内容（LF）
+    this.lastSavedText = "";  // 最近一次写进源文件的内容（LF），用来识别自己触发的 modify 事件
+    this.useCrlf = false;     // 源文件原本是否用 CRLF 换行，保存时还原
+    this.dirty = false;
+    this.saving = false;
+    this.needSaveAfter = false;
+    this.history = [];        // 撤销记录：每一步操作之前的源文件内容
+    this.ignored = new Set(); // 本次会话里被忽略的差异块
+    this.expanded = new Set();// 已展开全部行的差异卡片
+    this.hunks = [];
+    this.stats = { additions: 0, deletions: 0 };
+    this.cardLimit = MD_CARD_LIMIT;
+    this.currentHunk = null;
+    this.onFilesChanged = null;
+    this.ready = false;
+    this.finishing = false;  // 正在执行「完成合并」的连续删除
+    this.externalWarned = false;
+    this.diffTimer = null;
+    this.saveTimer = null;
+    this.caretTimer = null;
+  }
+
+  getViewType() { return MD_VIEW_TYPE; }
+  getIcon() { return "git-compare"; }
+  getDisplayText() {
+    var source = this.sourceFile;
+    if (!source) return "合并对比";
+    return this.files.length === 2 && this.targetFile
+      ? `Diff: ${source.name} ↔ ${this.targetFile.name}`
+      : `合并对比: ${source.name} ↔ ${this.files.length - 1} 个文件`;
+  }
+  get sourceFile() { return this.files[this.sourceIndex]; }
+  get targetFile() { return this.files[this.targetIndex]; }
+
+  /* ---------- 生命周期 ---------- */
+
+  async onOpen() {
+    this.registerEvent(this.app.vault.on("modify", file => this.onVaultModify(file)));
+    this.registerEvent(this.app.vault.on("delete", file => this.onVaultDelete(file)));
+    this.registerEvent(this.app.vault.on("rename", file => {
+      if (this.ready && this.files.includes(file)) this.renderHeader();
+    }));
+  }
+
+  async onClose() {
+    clearTimeout(this.diffTimer);
+    clearTimeout(this.saveTimer);
+    clearTimeout(this.caretTimer);
+    if (this.resizeObserver) this.resizeObserver.disconnect();
+    // 关闭时还有没保存的编辑：直接写盘，别弄丢
+    if (this.dirty && this.sourceFile) this.app.vault.modify(this.sourceFile, this.serialize(this.sourceText));
+  }
+
+  // 由插件在 setViewState 之后调用。sourceFile 不传时自动挑源文件。
+  async init(files, onFilesChanged, sourceFile) {
+    this.files = files;
+    this.onFilesChanged = onFilesChanged || null;
+    // 默认的源文件：指定的那个；否则取第一个名字里不带 .conflict 的（同步冲突副本的原文件）；再不然就是第一个
+    var picked = sourceFile ? files.indexOf(sourceFile) : files.findIndex(file => !/\.conflict\b/i.test(file.basename));
+    this.sourceIndex = Math.max(0, picked);
+    this.targetIndex = this.pickTargetNear(this.sourceIndex === 0 ? 1 : 0);
+    try {
+      await this.loadSource();
+      await this.loadText(this.targetFile);
+    } catch (error) {
+      new E.Notice(`读取文件失败: ${error.message}`, 5000);
+      this.leaf.detach();
+      return;
+    }
+    this.build();
+    this.ready = true;
+    this.renderAll();
+  }
+
+  targetIndexes() {
+    var indexes = [];
+    for (var i = 0; i < this.files.length; i++) if (i !== this.sourceIndex) indexes.push(i);
+    return indexes;
+  }
+  pickTargetNear(index) {
+    var targets = this.targetIndexes();
+    if (!targets.length) return -1;
+    var best = targets[0];
+    for (var i = 1; i < targets.length; i++) {
+      if (Math.abs(targets[i] - index) < Math.abs(best - index)) best = targets[i];
+    }
+    return best;
+  }
+
+  /* ---------- 读写文件 ---------- */
+
+  // 编辑区里统一用 LF；源文件原本是 CRLF 的话写盘时换回来
+  serialize(text) {
+    return this.useCrlf ? text.replace(/\r?\n/g, "\r\n") : text;
+  }
+
+  async loadSource() {
+    var raw = await this.app.vault.read(this.sourceFile);
+    this.useCrlf = raw.includes("\r\n");
+    this.sourceText = raw.replace(/\r\n/g, "\n");
+    this.lastSavedText = this.sourceText;
+    this.dirty = false;
+  }
+
+  async loadText(file) {
+    if (!this.texts.has(file)) {
+      this.texts.set(file, (await this.app.vault.read(file)).replace(/\r\n/g, "\n"));
+    }
+    return this.texts.get(file);
+  }
+
+  scheduleSave() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.save(), 800);
+  }
+
+  async save() {
+    if (!this.sourceFile || !this.dirty) return;
+    if (this.saving) {
+      this.needSaveAfter = true;
+      return;
+    }
+    var file = this.sourceFile, text = this.sourceText, failed = false;
+    this.saving = true;
+    this.dirty = false;
+    this.renderSaveState();
+    try {
+      await this.app.vault.modify(file, this.serialize(text));
+      this.lastSavedText = text;
+      this.externalWarned = false;
+    } catch (error) {
+      failed = true;
+      new E.Notice(`保存失败: ${error.message}`, 5000);
+      this.dirty = true;
+    } finally {
+      this.saving = false;
+    }
+    this.renderSaveState();
+    // 保存期间又有输入就再存一次；保存失败了则不自动重试，等下一次输入或手动保存
+    if (this.needSaveAfter && !failed) {
+      this.needSaveAfter = false;
+      this.scheduleSave();
+    }
+  }
+
+  // 立即保存；返回是否已经没有未保存的编辑
+  async flushSave() {
+    clearTimeout(this.saveTimer);
+    while (this.saving) await new Promise(resolve => setTimeout(resolve, 30));
+    await this.save();
+    return !this.dirty;
+  }
+
+  /* ---------- 界面骨架 ---------- */
+
+  build() {
+    var root = this.containerEl.children[1]; // ItemView 的内容区，与另外两个对比视图一致
+    root.empty();
+    root.addClass("merge-diff-view");
+
+    var toolbar = root.createDiv({ cls: "md-toolbar" });
+    var roles = toolbar.createDiv({ cls: "md-toolbar-row" });
+    var sourceField = roles.createDiv({ cls: "md-field" });
+    sourceField.createSpan({ cls: "md-field-label", text: "源文件（保留文件名）" });
+    this.sourceSelect = sourceField.createEl("select", { cls: "md-select" });
+    this.sourceSelect.addEventListener("change", () => this.switchSource(this.sourceSelect.value));
+    var targetField = roles.createDiv({ cls: "md-field" });
+    targetField.createSpan({ cls: "md-field-label", text: "对比对象" });
+    this.prevBtn = targetField.createEl("button", { cls: "md-step-btn", text: "‹" });
+    this.prevBtn.setAttribute("aria-label", "上一个");
+    this.prevBtn.addEventListener("click", () => this.stepTarget(-1));
+    this.targetSelect = targetField.createEl("select", { cls: "md-select" });
+    this.targetSelect.addEventListener("change", () => this.switchTarget(this.targetSelect.value));
+    this.nextBtn = targetField.createEl("button", { cls: "md-step-btn", text: "›" });
+    this.nextBtn.setAttribute("aria-label", "下一个");
+    this.nextBtn.addEventListener("click", () => this.stepTarget(1));
+    this.targetPos = targetField.createSpan({ cls: "md-target-pos" });
+
+    var actions = toolbar.createDiv({ cls: "md-toolbar-row" });
+    this.statsEl = actions.createDiv({ cls: "md-stats" });
+    this.takeWholeBtn = actions.createEl("button", { cls: "md-btn", text: "采用整个文件" });
+    this.takeWholeBtn.addEventListener("click", () => this.takeWholeFile());
+    this.undoBtn = actions.createEl("button", { cls: "md-btn", text: "撤销" });
+    this.undoBtn.addEventListener("click", () => this.undo());
+    this.deleteTargetBtn = actions.createEl("button", { cls: "md-btn", text: "删除此对比文件" });
+    this.deleteTargetBtn.addEventListener("click", () => this.deleteTarget());
+    this.finishBtn = actions.createEl("button", { cls: "md-btn mod-warning" });
+    this.finishBtn.addEventListener("click", () => this.finishMerge());
+    this.saveStateEl = actions.createSpan({ cls: "md-save-state" });
+
+    var body = root.createDiv({ cls: "md-body" });
+    var editorPane = body.createDiv({ cls: "md-pane" });
+    this.editorTitle = editorPane.createDiv({ cls: "md-pane-title" });
+    // 外层 .md-editor-scroll 负责滚动；textarea 自己不滚动，高度跟着内容走（见 syncEditorHeight）。
+    // 这样文字和垫在下面的高亮层在同一个滚动容器里，永远一起滚动。高亮层每个源文件行一个 div，
+    // 靠相同的字体和宽度与 textarea 逐行对齐。
+    this.scrollerEl = editorPane.createDiv({ cls: "md-editor-scroll" });
+    var stack = this.scrollerEl.createDiv({ cls: "md-editor-stack" });
+    this.highlightEl = stack.createEl("pre", { cls: "md-highlight" });
+    this.inputEl = stack.createEl("textarea", { cls: "md-input" });
+    this.inputEl.spellcheck = false;
+    var diffPane = body.createDiv({ cls: "md-pane" });
+    this.diffTitle = diffPane.createDiv({ cls: "md-pane-title" });
+    this.hunkList = diffPane.createDiv({ cls: "md-hunk-list" });
+
+    this.inputEl.addEventListener("input", () => this.onInput());
+    this.inputEl.addEventListener("keydown", event => this.onKeyDown(event));
+    ["keyup", "click", "select"].forEach(type => this.inputEl.addEventListener(type, () => this.scheduleCaretUpdate()));
+    // 编辑区高度要在三种时机重新量：窗口大小变化（底部留白用的是 vh）、分栏被拖动（ResizeObserver）、
+    // 以及顶栏内容变化之后（见 renderDiff 末尾）。
+    this.registerDomEvent(this.containerEl.win || window, "resize", () => this.syncEditorHeight());
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => this.syncEditorHeight());
+      this.resizeObserver.observe(this.scrollerEl);
+    }
+  }
+
+  renderAll() {
+    if (this.inputEl.value !== this.sourceText) this.inputEl.value = this.sourceText;
+    this.renderDiff();
+    this.renderSaveState();
+  }
+
+  // 顶栏：两个下拉、统计数字、按钮状态和两栏的标题
+  renderHeader() {
+    if (!this.sourceSelect) return;
+    var files = this.files, source = this.sourceFile, target = this.targetFile;
+    this.sourceSelect.empty();
+    files.forEach((file, index) => this.sourceSelect.createEl("option", { value: String(index), text: file.path }));
+    this.sourceSelect.value = String(this.sourceIndex);
+
+    var targets = this.targetIndexes();
+    this.targetSelect.empty();
+    targets.forEach(index => this.targetSelect.createEl("option", { value: String(index), text: files[index].path }));
+    this.targetSelect.value = String(this.targetIndex);
+    var position = targets.indexOf(this.targetIndex);
+    this.targetPos.setText(targets.length ? `${position + 1} / ${targets.length}` : "");
+    this.targetSelect.disabled = this.prevBtn.disabled = this.nextBtn.disabled = targets.length === 0;
+
+    this.statsEl.empty();
+    if (target) {
+      this.statsEl.createSpan({ text: `${this.hunks.length} 处差异` });
+      this.statsEl.createSpan({ cls: "diff-stat-add", text: `+${this.stats.additions}` });
+      this.statsEl.createSpan({ cls: "diff-stat-del", text: `-${this.stats.deletions}` });
+    }
+    this.takeWholeBtn.disabled = this.deleteTargetBtn.disabled = !target;
+    this.undoBtn.disabled = this.history.length === 0;
+    this.finishBtn.setText(`完成：删除其它 ${targets.length} 个文件`);
+    this.finishBtn.disabled = targets.length === 0;
+
+    this.editorTitle.empty();
+    this.editorTitle.createSpan({ cls: "md-pane-name", text: source ? source.path : "" });
+    this.editorTitle.createSpan({
+      text: source ? ` · 修改于 ${formatMtime(source.stat && source.stat.mtime)} · 可直接编辑，自动保存` : "",
+    });
+    this.diffTitle.empty();
+    if (target) {
+      this.diffTitle.createSpan({ text: "与 " });
+      this.diffTitle.createSpan({ cls: "md-pane-name", text: target.path });
+      this.diffTitle.createSpan({ text: " 的差异" });
+    } else {
+      this.diffTitle.setText("差异");
+    }
+    if (this.leaf && this.leaf.updateHeader) this.leaf.updateHeader();
+  }
+
+  renderSaveState() {
+    if (!this.saveStateEl) return;
+    this.saveStateEl.setText(this.saving ? "保存中…" : this.dirty ? "有未保存的修改" : "已保存");
+    this.saveStateEl.toggleClass("is-dirty", this.saving || this.dirty);
+  }
+
+  /* ---------- 编辑区 ---------- */
+
+  onInput() {
+    // 一轮输入的第一次改动之前记一份，供「撤销」回退
+    if (!this.dirty) this.pushHistory();
+    this.sourceText = this.inputEl.value;
+    this.dirty = true;
+    this.syncEditorHeight();
+    this.renderSaveState();
+    clearTimeout(this.diffTimer);
+    this.diffTimer = setTimeout(() => this.renderDiff(), 300);
+    this.scheduleSave();
+    this.scheduleCaretUpdate();
+  }
+
+  onKeyDown(event) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      this.flushSave();
+    } else if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      this.inputEl.setRangeText("  ", this.inputEl.selectionStart, this.inputEl.selectionEnd, "end");
+      this.onInput();
+    }
+  }
+
+  // 替换编辑区的全部内容，尽量保持滚动位置；caret 是新内容里光标的位置
+  setEditorText(text, caret) {
+    var input = this.inputEl, scroller = this.scrollerEl, top = scroller.scrollTop, left = scroller.scrollLeft;
+    input.value = text;
+    this.sourceText = text;
+    if (typeof caret === "number") input.setSelectionRange(caret, caret);
+    this.syncEditorHeight();
+    scroller.scrollTop = top;
+    scroller.scrollLeft = left;
+  }
+
+  // 每行一个 div：有差异的行带底色，行号放在左边的留白里
+  renderHighlight() {
+    var lines = this.sourceText.split("\n");
+    var marks = new Array(lines.length).fill(0);
+    this.hunks.forEach(hunk => {
+      var flag = this.ignored.has(this.hunkId(hunk)) ? 2 : 1;
+      for (var i = hunkLinesStart(hunk); i < hunkLinesEnd(hunk) && i < lines.length; i++) marks[i] = flag;
+    });
+    var html = "";
+    for (var i = 0; i < lines.length; i++) {
+      var cls = marks[i] === 1 ? " is-changed" : marks[i] === 2 ? " is-changed is-ignored" : "";
+      html += `<div class="md-hl-line${cls}"><span class="md-ln">${i + 1}</span>${escapeHtml(lines[i])}</div>`;
+    }
+    this.highlightEl.innerHTML = html;
+    this.updateCaret(true);
+  }
+
+  // textarea 自己不滚动：高度取「内容高度」和「可视区高度」里较大的那个，滚动交给外层容器。
+  // 内容一变（输入、采用差异、重新载入）和窗口尺寸变化时都要调用。
+  syncEditorHeight() {
+    var input = this.inputEl, scroller = this.scrollerEl;
+    if (!input || !scroller) return;
+    input.style.height = "auto";
+    var contentHeight = input.scrollHeight;
+    input.style.height = Math.max(contentHeight, scroller.clientHeight) + "px";
+  }
+
+  scheduleCaretUpdate() {
+    clearTimeout(this.caretTimer);
+    this.caretTimer = setTimeout(() => this.updateCaret(false), 80);
+  }
+
+  // 光标落在哪个差异块里，就在编辑区高亮那几行，并把右侧对应的卡片标出来
+  updateCaret(force) {
+    if (!this.ready || !this.inputEl) return;
+    var line = countLines(this.inputEl.value.slice(0, this.inputEl.selectionStart));
+    var hunk = null;
+    for (var i = 0; i < this.hunks.length; i++) {
+      if (hunkContainsLine(this.hunks[i], line)) {
+        hunk = this.hunks[i];
+        break;
+      }
+    }
+    if (hunk === this.currentHunk && !force) return;
+    var changed = hunk !== this.currentHunk;
+    this.currentHunk = hunk;
+    var key = hunk ? this.hunkId(hunk) : null;
+    var card = null;
+    Array.from(this.hunkList.querySelectorAll(".md-hunk")).forEach(el => {
+      var active = !!hunk && el.dataset.key === key;
+      el.toggleClass("is-current", active);
+      if (active) card = el;
+    });
+    Array.from(this.highlightEl.children).forEach((el, index) => {
+      el.toggleClass("is-current", !!hunk && index >= hunkLinesStart(hunk) && index < hunkLinesEnd(hunk));
+    });
+    if (card && changed && card.scrollIntoView) card.scrollIntoView({ block: "nearest" });
+  }
+
+  // 点卡片标题：让编辑区跳到这个差异块所在的位置
+  focusHunk(hunk) {
+    var line = hunkLinesStart(hunk);
+    var offset = lineStartOffset(this.sourceText, line);
+    this.inputEl.focus();
+    this.inputEl.setSelectionRange(offset, offset);
+    var rows = this.highlightEl.children;
+    var row = rows[Math.min(line, rows.length - 1)];
+    if (row) this.scrollerEl.scrollTop = row.offsetTop - (parseFloat(getComputedStyle(this.inputEl).paddingTop) || 0);
+    this.scheduleCaretUpdate();
+  }
+
+  /* ---------- 差异列表 ---------- */
+
+  // 重新对比，然后一起刷新差异列表和编辑区的高亮，保证两边总是对得上
+  renderDiff() {
+    if (!this.ready) return;
+    this.renderDiffList();
+    this.renderHighlight();
+    // 顶栏的文字可能换行，编辑区的高度会跟着变
+    this.syncEditorHeight();
+  }
+
+  renderDiffList() {
+    var target = this.targetFile;
+    var scrollTop = this.hunkList.scrollTop;
+    this.hunks = [];
+    this.hunkList.empty();
+    if (!target) {
+      this.stats = { additions: 0, deletions: 0 };
+      this.renderHeader();
+      this.renderMessage("其它文件都已删除，只剩源文件。可以继续编辑，或关闭此窗口。", [
+        { text: "关闭", action: () => this.leaf.detach() },
+      ]);
+      return;
+    }
+    var result = buildHunks(this.sourceText, this.texts.get(target) || "");
+    this.hunks = result.hunks;
+    this.stats = result;
+    this.renderHeader();
+    if (!this.hunks.length) {
+      this.renderMessage("两个文件内容相同。可以删除这个对比文件，或切换到下一个。", [
+        { text: "删除此文件", action: () => this.deleteTarget() },
+        { text: "下一个", action: () => this.stepTarget(1) },
+      ]);
+      return;
+    }
+    var lastEnd = 0, shown = 0;
+    for (var i = 0; i < this.hunks.length; i++) {
+      var hunk = this.hunks[i];
+      if (shown >= this.cardLimit) {
+        var more = this.hunkList.createEl("button", {
+          cls: "md-btn md-more-btn",
+          text: `显示更多（还有 ${this.hunks.length - shown} 处差异）`,
+        });
+        more.addEventListener("click", () => {
+          this.cardLimit += MD_CARD_LIMIT;
+          this.renderDiff();
+        });
+        break;
+      }
+      var same = hunk.srcStart - lastEnd;
+      if (same > 0) this.hunkList.createDiv({ cls: "md-gap", text: `相同 ${same} 行` });
+      this.renderHunkCard(hunk);
+      lastEnd = hunk.srcStart + hunk.srcLines.length;
+      shown++;
+    }
+    this.hunkList.scrollTop = scrollTop;
+  }
+
+  renderMessage(text, buttons) {
+    var box = this.hunkList.createDiv({ cls: "md-message" });
+    box.createEl("p", { text });
+    var row = box.createDiv({ cls: "md-message-actions" });
+    (buttons || []).forEach(button => {
+      row.createEl("button", { cls: "md-btn", text: button.text }).addEventListener("click", button.action);
+    });
+  }
+
+  renderHunkCard(hunk) {
+    var key = this.hunkId(hunk);
+    var ignored = this.ignored.has(key);
+    var card = this.hunkList.createDiv({ cls: "md-hunk" });
+    card.dataset.key = key;
+    if (ignored) card.addClass("is-ignored");
+
+    var head = card.createDiv({ cls: "md-hunk-head" });
+    head.createSpan({ cls: "md-hunk-loc", text: hunkLocationLabel(hunk) });
+    head.createSpan({ cls: "md-hunk-kind", text: hunkKindLabel(hunk) });
+    var actions = head.createDiv({ cls: "md-hunk-actions" });
+    var take = actions.createEl("button", { cls: "md-btn md-btn-accent md-hunk-take", text: hunkActionLabel(hunk) });
+    take.addEventListener("click", event => {
+      event.stopPropagation();
+      this.takeHunk(hunk);
+    });
+    var toggle = actions.createEl("button", { cls: "md-btn md-hunk-ignore", text: ignored ? "恢复" : "忽略" });
+    toggle.addEventListener("click", event => {
+      event.stopPropagation();
+      if (this.ignored.has(key)) this.ignored.delete(key);
+      else this.ignored.add(key);
+      this.renderDiff();
+    });
+    head.addEventListener("click", () => this.focusHunk(hunk));
+
+    // 成对的旧行/新行挨着放，便于对照；行首分别是源文件和对比对象的行号
+    var body = card.createDiv({ cls: "md-hunk-body" });
+    var pairs = Math.max(hunk.srcLines.length, hunk.otherLines.length);
+    var expanded = this.expanded.has(key);
+    var shown = 0, truncated = false;
+    // pair 是这一对修改的 [旧行, 新行]：字符级对比永远按 旧 → 新 的方向算，两侧各取所需
+    var addRow = (cls, mark, number, text, pair, side) => {
+      if (shown >= (expanded ? Infinity : MD_ROW_LIMIT)) {
+        truncated = true;
+        return false;
+      }
+      shown++;
+      var row = body.createDiv({ cls: "md-line " + cls });
+      row.createSpan({ cls: "md-line-num", text: String(number) });
+      row.createSpan({ cls: "md-line-mark", text: mark });
+      var content = row.createSpan({ cls: "md-line-text" });
+      if (pair && pair[0].length + pair[1].length <= 4000) this.renderCharDiff(content, pair[0], pair[1], side);
+      else content.setText(text || " ");
+      return true;
+    };
+    for (var k = 0; k < pairs; k++) {
+      var oldLine = k < hunk.srcLines.length ? hunk.srcLines[k] : null;
+      var newLine = k < hunk.otherLines.length ? hunk.otherLines[k] : null;
+      var pair = oldLine !== null && newLine !== null ? [oldLine, newLine] : null;
+      if (oldLine !== null && !addRow("is-del", "−", hunk.srcStart + k + 1, oldLine, pair, "old")) break;
+      if (newLine !== null && !addRow("is-add", "+", hunk.otherStart + k + 1, newLine, pair, "new")) break;
+    }
+    if (truncated) {
+      var more = card.createEl("button", { cls: "md-btn md-more-btn", text: `展开全部 ${pairs} 组改动` });
+      more.addEventListener("click", () => {
+        this.expanded.add(key);
+        this.renderDiff();
+      });
+    }
+  }
+
+  // 修改行里的字符级高亮：old 一侧标出被删掉的部分，new 一侧标出新加的部分
+  renderCharDiff(parent, oldText, newText, side) {
+    H(oldText, newText).forEach(part => {
+      if (side === "old") {
+        if (part.removed) parent.createSpan({ cls: "diff-char-del", text: part.value });
+        else if (!part.added) parent.createSpan({ text: part.value });
+      } else if (part.added) parent.createSpan({ cls: "diff-char-add", text: part.value });
+      else if (!part.removed) parent.createSpan({ text: part.value });
+    });
+    if (parent.textContent === "") parent.setText(" ");
+  }
+
+  /* ---------- 切换源文件 / 对比对象 ---------- */
+
+  async switchSource(value) {
+    var index = Number(value);
+    if (!(index >= 0) || index === this.sourceIndex || !this.files[index]) return;
+    if (!(await this.flushSave())) {
+      new E.Notice("源文件还有没保存成功的修改，暂时不能切换");
+      return;
+    }
+    var previous = this.sourceIndex;
+    this.sourceIndex = index;
+    this.targetIndex = previous;
+    this.texts.delete(this.files[previous]); // 刚才的源文件：切换到它时从磁盘读最新内容
+    this.resetSession();
+    try {
+      await this.loadSource();
+      await this.loadText(this.targetFile);
+    } catch (error) {
+      new E.Notice(`读取文件失败: ${error.message}`, 5000);
+    }
+    this.inputEl.value = this.sourceText;
+    this.renderAll();
+    this.scrollerEl.scrollTop = 0;
+  }
+
+  async switchTarget(value) {
+    var index = Number(value);
+    if (!(index >= 0) || index === this.sourceIndex || !this.files[index]) return;
+    this.targetIndex = index;
+    this.cardLimit = MD_CARD_LIMIT;
+    this.currentHunk = null;
+    try {
+      await this.loadText(this.targetFile);
+    } catch (error) {
+      new E.Notice(`读取文件失败: ${error.message}`, 5000);
+      return;
+    }
+    this.hunkList.scrollTop = 0;
+    this.renderDiff();
+  }
+
+  stepTarget(direction) {
+    var targets = this.targetIndexes();
+    if (!targets.length) return;
+    var position = targets.indexOf(this.targetIndex);
+    var next = position < 0 ? (direction > 0 ? 0 : targets.length - 1)
+      : targets[(position + direction + targets.length) % targets.length];
+    this.switchTarget(next);
+  }
+
+  resetSession() {
+    this.history.length = 0; // 换了源文件，之前的撤销记录和忽略标记都不再适用
+    this.ignored.clear();
+    this.expanded.clear();
+    this.cardLimit = MD_CARD_LIMIT;
+    this.currentHunk = null;
+  }
+
+  // 「忽略」「展开」这类标记跟着对比对象走：切到别的文件再切回来还在
+  hunkId(hunk) {
+    return (this.targetFile ? this.targetFile.path : "") + "\u0001" + hunkKey(hunk);
+  }
+
+  /* ---------- 对源文件的操作 ---------- */
+
+  pushHistory() {
+    this.history.push(this.sourceText);
+    if (this.history.length > MD_MAX_HISTORY) this.history.shift();
+  }
+
+  afterProgrammaticChange() {
+    this.dirty = true;
+    this.renderDiff();
+    this.renderSaveState();
+    this.scheduleSave();
+    this.inputEl.focus();
+  }
+
+  // 打字之后差异列表要过 300ms 才刷新，这期间卡片上的行号可能已经不对了：
+  // 先把重新对比做掉，再按内容找回这处差异的最新位置。
+  hunkStillCurrent(hunk) {
+    var key = hunkKey(hunk);
+    if (this.diffTimer !== null) {
+      clearTimeout(this.diffTimer);
+      this.diffTimer = null;
+      this.renderDiff();
+    }
+    var found = null;
+    this.hunks.forEach(candidate => {
+      if (hunkKey(candidate) !== key) return;
+      // 内容完全相同的多处差异：取离原来位置最近的那一处
+      if (!found || Math.abs(candidate.srcStart - hunk.srcStart) < Math.abs(found.srcStart - hunk.srcStart)) found = candidate;
+    });
+    return found;
+  }
+
+  takeHunk(hunk) {
+    var current = this.hunkStillCurrent(hunk);
+    if (!current) {
+      new E.Notice("这一处差异已经变了，请重新点击");
+      return;
+    }
+    this.pushHistory();
+    var next = applyHunk(this.sourceText, current);
+    // 光标放到被替换内容之后的那一行行首，方便接着看下一处
+    var caretLine = Math.min(current.srcStart + current.otherLines.length, countLines(next));
+    this.setEditorText(next, lineStartOffset(next, caretLine));
+    this.afterProgrammaticChange();
+  }
+
+  async takeWholeFile() {
+    var target = this.targetFile;
+    if (!target) return;
+    if (!(await this.confirm("采用整个文件", `用 "${target.path}" 的内容整体替换源文件的当前内容？之后可以点「撤销」恢复。`))) return;
+    this.pushHistory();
+    this.setEditorText(this.texts.get(target) || "", 0);
+    this.afterProgrammaticChange();
+  }
+
+  undo() {
+    var previous = this.history.pop();
+    if (previous === undefined) {
+      new E.Notice("没有可以撤销的操作");
+      return;
+    }
+    this.setEditorText(previous, Math.min(this.inputEl.selectionStart, previous.length));
+    this.afterProgrammaticChange();
+  }
+
+  /* ---------- 删除 ---------- */
+
+  confirm(title, message) {
+    return new Promise(resolve => {
+      new A(this.app, title, message, resolve).open();
+    });
+  }
+
+  async deleteTarget() {
+    var file = this.targetFile;
+    if (!file) return;
+    if (!(await this.confirm("确认删除", `确定要删除文件 "${file.path}" 吗？此操作不可撤销。`))) return;
+    try {
+      await this.app.fileManager.trashFile(file); // 列表更新交给 delete 事件
+    } catch (error) {
+      new E.Notice(`删除失败: ${error.message}`, 5000);
+    }
+  }
+
+  async finishMerge() {
+    var others = this.files.filter((file, index) => index !== this.sourceIndex);
+    var keep = this.sourceFile;
+    if (!others.length || !keep) return;
+    if (!(await this.flushSave())) {
+      new E.Notice("源文件还有没保存成功的修改，暂时不能完成");
+      return;
+    }
+    if (!(await this.confirm("完成合并", `将删除其它 ${others.length} 个文件，只保留 "${keep.path}"。此操作不可撤销。`))) return;
+    var failed = 0;
+    this.finishing = true;
+    for (var i = 0; i < others.length; i++) {
+      try {
+        await this.app.fileManager.trashFile(others[i]);
+      } catch (error) {
+        failed++;
+        console.error(`删除失败: ${others[i].path}`, error);
+      }
+    }
+    this.finishing = false;
+    if (this.onFilesChanged) this.onFilesChanged();
+    if (failed) {
+      new E.Notice(`有 ${failed} 个文件删除失败，请手动处理`, 5000);
+      Promise.resolve()
+        .then(() => (this.targetFile ? this.loadText(this.targetFile) : null))
+        .catch(() => {})
+        .then(() => this.renderAll());
+      return;
+    }
+    new E.Notice(`已保留 "${keep.name}"，其余 ${others.length} 个文件已删除`);
+    this.leaf.detach();
+  }
+
+  /* ---------- 来自 vault 的事件 ---------- */
+
+  onVaultModify(file) {
+    if (!this.ready || !this.files.includes(file)) return;
+    if (file === this.sourceFile) {
+      this.syncSourceFromDisk();
+    } else {
+      this.texts.delete(file);
+      if (file === this.targetFile) this.loadText(file).then(() => this.renderDiff()).catch(() => {});
+    }
+  }
+
+  // modify 事件由文件监视器异步触发，自己的保存也会触发，所以这里比较磁盘内容而不是看时序
+  async syncSourceFromDisk() {
+    var file = this.sourceFile, input = this.inputEl;
+    if (this.saving) return;
+    try {
+      if (this.dirty) {
+        var disk = (await this.app.vault.read(file)).replace(/\r\n/g, "\n");
+        if (file !== this.sourceFile) return;
+        if (disk !== this.lastSavedText && !this.externalWarned) {
+          this.externalWarned = true;
+          new E.Notice("源文件被其它程序修改过；当前未保存的编辑保存时会覆盖它", 6000);
+        }
+        return;
+      }
+      var before = this.sourceText, top = this.scrollerEl.scrollTop, start = input.selectionStart, end = input.selectionEnd;
+      await this.loadSource();
+      if (file !== this.sourceFile || this.sourceText === before) return;
+      input.value = this.sourceText;
+      input.setSelectionRange(Math.min(start, this.sourceText.length), Math.min(end, this.sourceText.length));
+      this.syncEditorHeight();
+      this.scrollerEl.scrollTop = top;
+      this.renderDiff();
+    } catch (error) {
+      // 文件可能刚好被删了，交给 delete 事件处理
+    }
+  }
+
+  onVaultDelete(file) {
+    var index = this.files.indexOf(file);
+    if (index < 0 || !this.ready) return;
+    var wasSource = index === this.sourceIndex;
+    this.texts.delete(file);
+    this.files.splice(index, 1);
+    if (index < this.sourceIndex) this.sourceIndex--;
+    if (index < this.targetIndex) this.targetIndex--;
+    this.cardLimit = MD_CARD_LIMIT;
+    this.currentHunk = null;
+    if (!this.files.length) {
+      this.leaf.detach();
+      return;
+    }
+    // 「完成合并」会连续删掉所有其它文件：过程中不逐个刷新，结束后由它统一通知
+    if (this.finishing) return;
+    var notify = () => {
+      if (this.onFilesChanged) this.onFilesChanged();
+    };
+    if (wasSource) {
+      // 源文件被删了（比如在 Obsidian 里手动删的）：剩下的第一个顶上，撤销记录不再适用
+      this.sourceIndex = 0;
+      this.targetIndex = this.pickTargetNear(1);
+      this.history.length = 0;
+      this.ignored.clear();
+      Promise.resolve()
+        .then(() => this.loadSource())
+        .then(() => this.targetFile ? this.loadText(this.targetFile) : null)
+        .catch(() => {})
+        .then(() => {
+          if (!this.files.length) return;
+          this.inputEl.value = this.sourceText;
+          this.renderAll();
+        });
+      notify();
+      return;
+    }
+    // 删掉的正好是当前对比对象（或当前对比对象已经失效）：换一个离它最近的
+    if (index === this.targetIndex || this.targetIndex === this.sourceIndex || this.targetIndex < 0) {
+      this.targetIndex = this.pickTargetNear(index);
+    }
+    var target = this.targetFile;
+    Promise.resolve()
+      .then(() => (target ? this.loadText(target) : null))
+      .catch(() => {})
+      .then(() => this.renderAll());
+    notify();
+  }
+}
+
+var X=class extends E.Modal{constructor(e,t){super(e);this.allGroups=[];this.filteredGroups=[];this.allGroupsPartial=[];this.filterMode="title_content";this.containerEl_content=null;this.isScanning=!1;this.scanAborted=!1;this.contentsLoaded=!1;this.statsDiv=null;this.progressContainer=null;this.fileMap=new Map;this.duplicateList=null;this.plugin=t}async onOpen(){let{contentEl:e}=this;e.empty(),e.addClass("duplicate-files-modal"),this.modalEl.style.width="90vw",this.modalEl.style.maxWidth="1200px",this.modalEl.style.height="80vh";let t=e.createDiv({cls:"duplicate-header"});t.createEl("h2",{text:"\u5168\u5C40\u91CD\u590D\u6587\u4EF6\u67E5\u627E"});let n=t.createSpan({cls:"duplicate-header-icon"});n.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>',this.renderFilterBar();let i=P({container:e,onCancel:()=>{this.scanAborted=!0,this.close()}});if(this.progressContainer=i.root,await this.scanDuplicateFiles(i.setProgress),!this.scanAborted){if(this.progressContainer&&(this.progressContainer.remove(),this.progressContainer=null),this.allGroups.length===0){let s=e.createDiv({cls:"duplicate-empty"});s.createSpan({cls:"duplicate-empty-icon",text:"\u2713"}),s.createEl("p",{text:"\u592A\u68D2\u4E86\uFF01\u672A\u627E\u5230\u91CD\u590D\u6587\u4EF6\u540D\u7684\u7B14\u8BB0"});return}this.renderMainUI()}}renderMainUI(){let{contentEl:e}=this;this.statsDiv&&this.updateStats(this.statsDiv),this.containerEl_content=e.createDiv({cls:"duplicate-content"}),this.renderGroups();let t=e.createDiv({cls:"duplicate-action-bar"}),n=t.createDiv({cls:"duplicate-action-left"});n.createEl("span",{text:"\u5FEB\u901F\u52FE\u9009:",cls:"action-label"}),[{label:"\u4FDD\u7559\u6700\u65E9\u521B\u5EFA",icon:"\u{1F4C5}",action:()=>this.selectByTime("ctime","earlier")},{label:"\u4FDD\u7559\u6700\u665A\u521B\u5EFA",icon:"\u{1F195}",action:()=>this.selectByTime("ctime","later")},{label:"\u4FDD\u7559\u6700\u65E9\u4FEE\u6539",icon:"\u270F\uFE0F",action:()=>this.selectByTime("mtime","earlier")},{label:"\u4FDD\u7559\u6700\u665A\u4FEE\u6539",icon:"\u{1F4DD}",action:()=>this.selectByTime("mtime","later")}].forEach(a=>{let f=n.createEl("button",{cls:"duplicate-quick-btn"});f.createSpan({text:a.icon,cls:"btn-icon"}),f.createSpan({text:a.label}),f.addEventListener("click",a.action)});let s=n.createEl("button",{cls:"duplicate-quick-btn duplicate-clear-btn"});s.createSpan({text:"\u6E05\u9664\u52FE\u9009"}),s.addEventListener("click",()=>this.clearAllSelections());let r=n.createEl("button",{cls:"duplicate-quick-btn"});r.createSpan({text:"\u53CD\u9009"}),r.addEventListener("click",()=>this.invertSelections());let g=t.createDiv({cls:"duplicate-action-right"}).createEl("button",{cls:"mod-warning duplicate-delete-selected-btn"});g.createSpan({cls:"btn-icon",text:"\u{1F5D1}\uFE0F"}),g.createSpan({text:"\u5220\u9664\u5DF2\u52FE\u9009"}),g.addEventListener("click",()=>this.deleteSelected())}async scanDuplicateFiles(e){this.isScanning=!0;let t=this.app.vault.getMarkdownFiles(),n=t.length,i=new Map;this.fileMap=i,e("\u6B63\u5728\u5206\u7EC4\u6587\u4EF6...",0,n,0),t.forEach(a=>{let f=a.basename;i.has(f)||i.set(f,[]),i.get(f).push(a)});let s=Array.from(i.entries()).filter(([a,f])=>f.length>=2),r=s.reduce((a,[f,v])=>a+v.length,0),d=0,g=50;e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",0,r,s.length);for(let[a,f]of s){if(this.scanAborted)return;let v=[];for(let h=0;h<f.length;h+=g){if(this.scanAborted)return;let u=f.slice(h,h+g),p=await Promise.all(u.map(async o=>{let m=await this.app.vault.adapter.stat(o.path),w="";try{w=await this.app.vault.read(o)}catch(x){w=""}return{file:o,ctime:(m==null?void 0:m.ctime)||0,mtime:(m==null?void 0:m.mtime)||0,content:w,contentLoaded:!0,selected:!1}}));v.push(...p),d+=u.length,e("\u6B63\u5728\u8BFB\u53D6\u6587\u4EF6\u4FE1\u606F\u548C\u5185\u5BB9...",d,r,this.allGroups.length),await new Promise(o=>setTimeout(o,0))}this.allGroups.push({basename:a,files:v.sort((h,u)=>h.ctime-u.ctime)})}this.allGroups.sort((a,f)=>f.files.length-a.files.length),this.contentsLoaded=!0,this.allGroupsPartial=this.buildPartialTitleGroups(i,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength),this.applyFilter(),this.isScanning=!1}renderFilterBar(){let{contentEl:e}=this;if(this.statsDiv)return;let t=B({container:e,mode:this.filterMode,onModeChange:async n=>{this.filterMode=n,this.filterMode==="title_content"&&!this.contentsLoaded&&await this.loadContentsForFilter(),this.filterMode==="title_partial"&&(this.allGroupsPartial=this.buildPartialTitleGroups(this.fileMap,this.plugin.settings.partialTitleAlnumMinLength,this.plugin.settings.partialTitleCjkMinLength)),this.applyFilter()}});this.statsDiv=t.statsEl,this.updateStats(this.statsDiv)}async loadContentsForFilter(){if(this.contentsLoaded)return;let e=new E.Notice("\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9\u8FDB\u884C\u6BD4\u8F83...",0),t=0,n=this.allGroups.reduce((i,s)=>i+s.files.filter(r=>!r.contentLoaded).length,0);for(let i of this.allGroups)for(let s of i.files)if(!s.contentLoaded){try{s.content=await this.app.vault.read(s.file),s.contentLoaded=!0}catch(r){s.content="",s.contentLoaded=!0}t++,t%100===0&&(e.setMessage(`\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5185\u5BB9... ${t}/${n}`),await new Promise(r=>setTimeout(r,0)))}this.contentsLoaded=!0,e.hide()}buildPartialTitleGroups(e,t,n){let i=Array.from(e.keys());if(t<=0&&n<=0)return[];let s=new Map,r=p=>/[a-z0-9]/i.test(p),d=p=>/[\u4e00-\u9fff]/.test(p),g=(p,o,m,w)=>{if(o<=0||p.length<o)return;let x=w?p.toLowerCase():p;for(let y=0;y<=x.length-o;y++)m.add(x.slice(y,y+o))};i.forEach(p=>{let o=new Set,m="",w="other",x=()=>{w==="alnum"?g(m,t,o,!0):w==="cjk"&&g(m,n,o,!1),m="",w="other"};for(let y of p)r(y)?(w!=="alnum"&&x(),w="alnum",m+=y):d(y)?(w!=="cjk"&&x(),w="cjk",m+=y):x();x(),o.forEach(y=>{s.has(y)||s.set(y,new Set),s.get(y).add(p)})});let a=new Map,f=p=>{var w;let o=(w=a.get(p))!=null?w:p;if(o===p)return p;let m=f(o);return a.set(p,m),m},v=(p,o)=>{let m=f(p),w=f(o);m!==w&&a.set(m,w)};i.forEach(p=>a.set(p,p)),s.forEach(p=>{let o=Array.from(p);for(let m=1;m<o.length;m++)v(o[0],o[m])});let h=new Map;i.forEach(p=>{let o=f(p);h.has(o)||h.set(o,[]),h.get(o).push(p)});let u=[];return h.forEach(p=>{let o=[];p.forEach(m=>{var x;let w=(x=e.get(m))!=null?x:[];o=o.concat(w.map(y=>{var b,D,F,C;return{file:y,ctime:(D=(b=y.stat)==null?void 0:b.ctime)!=null?D:0,mtime:(C=(F=y.stat)==null?void 0:F.mtime)!=null?C:0,contentLoaded:!1,selected:!1}}))}),o.length>=2&&u.push({basename:p.join(" / "),files:o})}),u}applyFilter(){this.filterMode==="title_content"?this.filteredGroups=this.allGroups.filter(e=>{let t=e.files.map(n=>n.content);return t.every(n=>n===t[0])}):this.filterMode==="title_exact"?this.filteredGroups=[...this.allGroups]:this.filteredGroups=[...this.allGroupsPartial],this.renderGroups(),this.updateStats(this.contentEl.querySelector(".duplicate-stats"))}updateStats(e){e.empty();let t=this.filteredGroups.length,n=this.filteredGroups.reduce((i,s)=>i+s.files.length,0);e.setText(`\u627E\u5230 ${t} \u7EC4\u91CD\u590D\u6587\u4EF6\uFF0C\u5171 ${n} \u4E2A\u6587\u4EF6`)}renderGroups(){this.containerEl_content&&(this.duplicateList&&this.duplicateList.cleanup(),this.duplicateList=new $({app:this.app,plugin:this.plugin,container:this.containerEl_content,groups:this.filteredGroups,onDeleteFile:async(e,t)=>{await this.deleteSingleFile(e,t)},onOpenDiff:e=>{this.openGroupDiff(e)}}),this.duplicateList.render())}selectByTime(e,t){this.filteredGroups.forEach(n=>{let i=[...n.files].sort((s,r)=>s[e]-r[e]);if(n.files.forEach(s=>s.selected=!1),t==="earlier"){let s=i[0];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}else{let s=i[i.length-1];n.files.forEach(r=>{r!==s&&(r.selected=!0)})}}),this.renderGroups()}clearAllSelections(){this.allGroups.forEach(e=>{e.files.forEach(t=>t.selected=!1)}),this.renderGroups()}invertSelections(){this.filteredGroups.forEach(e=>{e.files.forEach(t=>t.selected=!t.selected)}),this.renderGroups()}async deleteSingleFile(e,t){if(await this.showConfirmDialog("\u786E\u8BA4\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u6587\u4EF6 "${t.file.path}" \u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`))try{await this.app.fileManager.trashFile(t.file);let i=e.files.indexOf(t);if(i>-1&&e.files.splice(i,1),e.files.length<2){let s=this.allGroups.indexOf(e);s>-1&&this.allGroups.splice(s,1);let r=this.filteredGroups.indexOf(e);r>-1&&this.filteredGroups.splice(r,1)}this.renderGroups(),this.updateStats(this.contentEl.querySelector(".duplicate-stats")),new E.Notice(`\u5DF2\u5220\u9664: ${t.file.path}`)}catch(i){new E.Notice(`\u5220\u9664\u5931\u8D25: ${i.message}`,5e3)}}async deleteSelected(){let e=[];if(this.filteredGroups.forEach(n=>{n.files.forEach(i=>{i.selected&&e.push({group:n,fileInfo:i})})}),e.length===0){new E.Notice("\u8BF7\u5148\u52FE\u9009\u8981\u5220\u9664\u7684\u6587\u4EF6");return}if(await this.showConfirmDialog("\u786E\u8BA4\u6279\u91CF\u5220\u9664",`\u786E\u5B9A\u8981\u5220\u9664\u9009\u4E2D\u7684 ${e.length} \u4E2A\u6587\u4EF6\u5417\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002`)){let n=0,i=0;for(let{group:s,fileInfo:r}of e)try{await this.app.fileManager.trashFile(r.file);let d=s.files.indexOf(r);d>-1&&s.files.splice(d,1),n++}catch(d){i++,console.error(`\u5220\u9664\u5931\u8D25: ${r.file.path}`,d)}this.allGroups=this.allGroups.filter(s=>s.files.length>=2),this.applyFilter(),new E.Notice(`\u5220\u9664\u5B8C\u6210: \u6210\u529F ${n} \u4E2A, \u5931\u8D25 ${i} \u4E2A`)}}async openGroupDiff(e){let t=e.files.map(i=>i.file),n=async()=>{this.allGroups=this.allGroups.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2),this.allGroupsPartial&&(this.allGroupsPartial=this.allGroupsPartial.map(i=>({...i,files:i.files.filter(s=>this.app.vault.getAbstractFileByPath(s.file.path)!==null)})).filter(i=>i.files.length>=2)),this.applyFilter()};t.length>=2&&await this.plugin.openMergeView(t,n)}showConfirmDialog(e,t){return new Promise(n=>{new A(this.app,e,t,n).open()})}onClose(){this.duplicateList&&(this.duplicateList.cleanup(),this.duplicateList=null);let{contentEl:e}=this;e.empty()}},Z=class extends E.Modal{constructor(e,t,n,i){super(e);this.selectedFiles=new Set;this.currentFile=t,this.similarFiles=n,this.onConfirm=i,this.selectedFiles.add(t)}onOpen(){let{contentEl:e}=this;e.empty(),e.addClass("similar-files-modal"),e.createEl("h2",{text:"\u67E5\u627E\u5230\u76F8\u4F3C\u6587\u4EF6"}),e.createEl("p",{text:`\u5F53\u524D\u6587\u4EF6: ${this.currentFile.basename}`}),e.createEl("p",{cls:"similar-files-hint",text:"\u8BF7\u9009\u62E9\u8981\u5BF9\u6BD4\u7684\u6587\u4EF6\uFF08\u6700\u591A\u9009\u62E93\u4E2A\uFF09:"});let t=e.createDiv({cls:"similar-files-list"}),n=t.createDiv({cls:"similar-file-item current-file"}),i=n.createEl("input",{type:"checkbox"});i.checked=!0,i.disabled=!0,n.createSpan({text:`${this.currentFile.path} (\u5F53\u524D\u6587\u4EF6)`}),this.similarFiles.forEach((g,a)=>{let f=t.createDiv({cls:"similar-file-item"}),v=f.createEl("input",{type:"checkbox"});a<2&&(v.checked=!0,this.selectedFiles.add(g)),v.addEventListener("change",()=>{if(v.checked){if(this.selectedFiles.size>=3){v.checked=!1,new E.Notice("\u6700\u591A\u53EA\u80FD\u9009\u62E93\u4E2A\u6587\u4EF6\u8FDB\u884C\u5BF9\u6BD4");return}this.selectedFiles.add(g)}else this.selectedFiles.delete(g)}),f.createSpan({text:g.path})});let s=e.createDiv({cls:"modal-button-container"});s.style.display="flex",s.style.justifyContent="flex-end",s.style.gap="8px",s.style.marginTop="20px",s.createEl("button",{text:"\u53D6\u6D88"}).addEventListener("click",()=>this.close()),s.createEl("button",{text:"\u5F00\u59CB\u5BF9\u6BD4",cls:"mod-cta"}).addEventListener("click",()=>{if(this.selectedFiles.size<2){new E.Notice("\u8BF7\u81F3\u5C11\u9009\u62E92\u4E2A\u6587\u4EF6\u8FDB\u884C\u5BF9\u6BD4");return}this.onConfirm(Array.from(this.selectedFiles)),this.close()})}onClose(){let{contentEl:e}=this;e.empty()}},N=class extends E.Plugin{constructor(){super(...arguments);this.selectedFile=null}async onload(){console.log("File Diff Plugin loaded"),await this.loadSettings(),this.addSettingTab(new K(this.app,this)),this.registerView(W,e=>new J(e)),this.registerView(Q,e=>new Y(e)),this.registerView(MD_VIEW_TYPE,e=>new MergeDiffView(e)),this.registerEvent(this.app.workspace.on("files-menu",(e,t)=>{let n=t.filter(i=>i instanceof E.TFile&&i.extension==="md");n.length>=2&&e.addItem(i=>{i.setTitle(n.length===2?"Diff: \u5BF9\u6BD4\u9009\u4E2D\u7684\u4E24\u4E2A\u6587\u4EF6":`Diff: 对比选中的 ${n.length} 个文件`).setIcon("git-compare").onClick(async()=>{await this.openMergeView(n)})})})),this.registerEvent(this.app.workspace.on("file-menu",(e,t)=>{t instanceof E.TFile&&t.extension==="md"&&(this.selectedFile?(e.addItem(n=>{var i;n.setTitle(`Diff: \u4E0E "${(i=this.selectedFile)==null?void 0:i.basename}" \u6BD4\u8F83`).setIcon("git-compare").onClick(async()=>{this.selectedFile&&(await this.openDiffView(this.selectedFile,t),this.selectedFile=null)})}),e.addItem(n=>{n.setTitle("Diff: \u91CD\u65B0\u8BBE\u4E3A\u6BD4\u8F83\u6E90").setIcon("refresh-cw").onClick(()=>{this.selectedFile=t,new E.Notice(`\u5DF2\u66F4\u65B0\u6BD4\u8F83\u6E90\u4E3A "${t.basename}"`)})}),e.addItem(n=>{n.setTitle("Diff: \u6E05\u9664\u6BD4\u8F83\u6E90").setIcon("x").onClick(()=>{this.selectedFile=null,new E.Notice("\u5DF2\u6E05\u9664\u6BD4\u8F83\u6E90")})})):e.addItem(n=>{n.setTitle("Diff: \u8BBE\u4E3A\u6BD4\u8F83\u6E90").setIcon("git-compare").onClick(()=>{this.selectedFile=t,new E.Notice(`\u5DF2\u9009\u62E9 "${t.basename}" \u4F5C\u4E3A\u6BD4\u8F83\u6E90`)})}))})),this.addCommand({id:"compare-two-files",name:"\u6BD4\u8F83\u4E24\u4E2A\u6587\u4EF6",callback:()=>{this.selectAndCompareFiles()}}),this.addCommand({id:"compare-with-current",name:"\u9009\u62E9\u6587\u4EF6\u4E0E\u5F53\u524D\u6587\u4EF6\u6BD4\u8F83",checkCallback:e=>{let t=this.app.workspace.getActiveFile();return t&&t.extension==="md"?(e||new k(this.app,async n=>{await this.openDiffView(t,n)},t).open(),!0):!1}}),this.addCommand({id:"clear-diff-source",name:"\u6E05\u9664\u6BD4\u8F83\u6E90",callback:()=>{this.selectedFile=null,new E.Notice("\u5DF2\u6E05\u9664\u6BD4\u8F83\u6E90")}}),this.addCommand({id:"find-similar-files-and-diff",name:"\u67E5\u627E\u76F8\u4F3C\u6587\u4EF6\u540D\u5E76\u5BF9\u6BD4",checkCallback:e=>{let t=this.app.workspace.getActiveFile();return t&&t.extension==="md"?(e||this.findSimilarFilesAndDiff(t),!0):!1}}),this.addCommand({id:"find-all-duplicate-files",name:"\u5168\u5C40\u67E5\u627E\u91CD\u590D\u6587\u4EF6\u540D",callback:()=>{new X(this.app,this).open()}}),this.addCommand({id:"continuous-delete-duplicate-files",name:"\u8FDE\u7EED\u5220\u9664\u91CD\u590D\u6587\u4EF6",callback:()=>{new O(this.app,this).open()}})}findSimilarFilesAndDiff(e){let t=e.basename,i=this.app.vault.getMarkdownFiles().filter(s=>s.path===e.path?!1:!!(s.basename===t||s.basename.includes(t)));if(i.length===0){new E.Notice(`\u672A\u627E\u5230\u4E0E "${t}" \u76F8\u4F3C\u7684\u6587\u4EF6`);return}new Z(this.app,e,i,async s=>{await navigator.clipboard.writeText(e.name),new E.Notice(`\u5DF2\u590D\u5236\u6587\u4EF6\u540D: ${e.name}`),s.length>=2&&await this.openMergeView(s)}).open()}async openMultiDiffView(e,t){await this.openMergeView(e,t)}async selectAndCompareFiles(){new k(this.app,e=>{new k(this.app,async t=>{await this.openDiffView(e,t)},e).open()}).open()}
+// 所有对比入口都走这里：files 是要对比的文件；sourceFile 不传时由视图自己挑源文件。
+// 这个视图要同时放下编辑区和差异列表，所以把弹出窗口开大一些。
+async openMergeView(e,t,n){let i=[];for(let s of e||[])s instanceof E.TFile&&s.extension==="md"&&!i.includes(s)&&this.app.vault.getAbstractFileByPath(s.path)===s&&i.push(s);if(i.length<2){new E.Notice("请选择至少两个文件进行对比");return}let r=this.app.workspace.openPopoutLeaf({size:mdPopoutSize()});await r.setViewState({type:MD_VIEW_TYPE,active:!0}),await r.view.init(i,t,n)}
+async openDiffView(e,t,n){await this.openMergeView([e,t],n,e)}onunload(){console.log("File Diff Plugin unloaded"),this.selectedFile=null}async loadSettings(){let e=await this.loadData();this.settings=Object.assign({},U,e);let t=e==null?void 0:e.partialTitleMinLength;Number.isFinite(t)&&t>0&&(this.settings.partialTitleCjkMinLength=Math.floor(t))}async saveSettings(){await this.saveData(this.settings)}},K=class extends E.PluginSettingTab{constructor(e,t){super(e,t);this.plugin=t}display(){let{containerEl:e}=this;e.empty(),new E.Setting(e).setName("\u6807\u9898\u90E8\u5206\u91CD\u590D\uFF08\u5B57\u6BCD/\u6570\u5B57\uFF09\u81F3\u5C11\u8FDE\u7EED\u5B57\u7B26\u6570").setDesc("\u7528\u4E8E\u201C\u6807\u9898\u90E8\u5206\u91CD\u590D\u201D\u7B5B\u9009\u6761\u4EF6\uFF08\u5B57\u6BCD/\u6570\u5B57\u8FDE\u7EED\u7247\u6BB5\uFF09\u3002").addText(t=>{t.setPlaceholder(String(U.partialTitleAlnumMinLength)),t.setValue(String(this.plugin.settings.partialTitleAlnumMinLength)),t.onChange(async n=>{let i=Number(n);!Number.isFinite(i)||i<=0||(this.plugin.settings.partialTitleAlnumMinLength=Math.floor(i),await this.plugin.saveSettings())})}),new E.Setting(e).setName("\u6807\u9898\u90E8\u5206\u91CD\u590D\uFF08\u4E2D\u6587\uFF09\u81F3\u5C11\u8FDE\u7EED\u5B57\u7B26\u6570").setDesc("\u7528\u4E8E\u201C\u6807\u9898\u90E8\u5206\u91CD\u590D\u201D\u7B5B\u9009\u6761\u4EF6\uFF08\u4E2D\u6587\u8FDE\u7EED\u7247\u6BB5\uFF09\u3002").addText(t=>{t.setPlaceholder(String(U.partialTitleCjkMinLength)),t.setValue(String(this.plugin.settings.partialTitleCjkMinLength)),t.onChange(async n=>{let i=Number(n);!Number.isFinite(i)||i<=0||(this.plugin.settings.partialTitleCjkMinLength=Math.floor(i),await this.plugin.saveSettings())})})}};
